@@ -15,6 +15,7 @@ export const MIN_MEASURE_WIDTH_PX = 5;
 export const MIN_MEASURE_HEIGHT_PX = 5;
 
 export const MAX_ZOOM_VISIBLE_SECONDS = 5;
+export const MAX_ZOOM_VISIBLE_HZ = 250;
 export const MAX_ZOOM_CANVAS_PX = 60000;
 
 export const TIME_AXIS_INTERVAL_SECONDS = 5;
