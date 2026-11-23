@@ -83,14 +83,7 @@ export const WavePlotView = ({
 
           </ClearMeasureOverlay>
         )}
-        {zoomSelection && (
-          <ZoomSelectionHighlight
-            style={{
-              left: zoomSelection.startSelection,
-              width: zoomSelection.selectionWidth,
-            }}
-          />
-        )}
+        {zoomSelection && <ZoomSelectionHighlight style={zoomSelection} />}
         {measureArea && measureBox && (
           <MeasureSelection measureArea={measureArea} measureBox={measureBox} isMeasuring={isMeasuring} />
         )}
