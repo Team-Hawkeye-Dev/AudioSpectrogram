@@ -20,7 +20,7 @@ export const AudioSpectrogramSourcePlot = ({
 
     return (
         <>
-            {audioGuid && (<AudioSpectrogramViewer
+            {audioUrl && audioGuid && (<AudioSpectrogramViewer
             title={SPECTROGRAM_TITLE[spectrogramType]}
             maxHz={maxHz}
             stepHz={stepHz}
