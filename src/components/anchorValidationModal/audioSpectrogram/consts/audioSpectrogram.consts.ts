@@ -34,17 +34,17 @@ export const SpectrogramType = {
     BOTTOM: 'bottom'
 } as const;
 
-export const INITIAL_PLAYBACK_POSITION: PlaybackPosition = { currentTime: 0, progressLinePx: 0 };
-
 export type SpectrogramType = (typeof SpectrogramType)[keyof typeof SpectrogramType];
+
+export const PICKING_LABEL_LINE_SEPARATOR = '\n';
+export const PICKING_LABEL_FIELD_SEPARATOR = '\t';
 
 export const SPECTROGRAM_TITLE: Record<SpectrogramType, string> = {
     [SpectrogramType.TOP]: 'Top',
     [SpectrogramType.BOTTOM]: 'Bottom'
 };
 
-export const PICKING_LABEL_LINE_SEPARATOR = '\n';
-export const PICKING_LABEL_FIELD_SEPARATOR = '\t';
+export const INITIAL_PLAYBACK_POSITION: PlaybackPosition = { currentTime: 0, progressLinePx: 0 };
 
 const DEFAULT_SPECTROGRAM_WINDOW: SpectrogramWindow = {
     currentStartTime: 0,
