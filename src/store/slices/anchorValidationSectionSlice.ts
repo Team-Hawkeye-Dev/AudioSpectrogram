@@ -39,7 +39,7 @@ export type AnchorValidationSlice = {
     setSyncedSpectrogramView: (syncedView: SyncedSpectrogramView | null) => void;
 };
 
-export const expandSectionSlice: StateCreator<MassiviAppState, [], [], AnchorValidationSlice> = (set) => ({
+export const anchorValidationSectionSlice: StateCreator<MassiviAppState, [], [], AnchorValidationSlice> = (set) => ({
     isAnchorValidationModalOpen: false,
     setIsAnchorValidationModalOpen: (open) =>
         set(
