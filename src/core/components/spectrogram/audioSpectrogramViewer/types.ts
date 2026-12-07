@@ -34,6 +34,8 @@ export interface AudioSpectrogramMeasureControls {
     onMeasureStart: (event: PointerEvent<HTMLDivElement>) => void;
     onMeasureMove: (event: PointerEvent<HTMLDivElement>) => void;
     onMeasureEnd: () => void;
+    onMeasureCancel: () => void;
+    clearMeasureArea: () => void;
 }
 
 export interface PlaybackPosition {

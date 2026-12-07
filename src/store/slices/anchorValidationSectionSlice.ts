@@ -2,7 +2,6 @@ import type { StateCreator } from 'zustand';
 import {
     DEFAULT_SPECTROGRAM_AUDIO_DURATION,
     DEFAULT_SPECTROGRAM_AUDIO_GUID,
-    DEFAULT_SPECTROGRAM_MEASURE_AREAS,
     DEFAULT_SPECTROGRAM_WINDOWS,
     type SpectrogramType,
 } from '../../components/anchorValidationModal/audioSpectrogram/consts/audioSpectrogram.consts';
@@ -20,6 +19,8 @@ export type SyncedSpectrogramView = {
     visibleSeconds: number;
 };
 
+export type SpectrogramMeasureAreas = Record<number, Record<SpectrogramType, MeasureArea | null>>
+
 export type AnchorValidationSlice = {
     isAnchorValidationModalOpen: boolean;
     setIsAnchorValidationModalOpen: (open: boolean) => void;
@@ -35,8 +36,8 @@ export type AnchorValidationSlice = {
     ) => void;
     spectrogramAudioDuration: Record<SpectrogramType, number>;
     setSpectrogramAudioDuration: (spectrogramPlotType: SpectrogramType, audioDuration: number) => void;
-    spectrogramMeasureAreas: Record<SpectrogramType, MeasureArea | null>;
-    setSpectrogramMeasureArea: (spectrogramPlotType: SpectrogramType, measureArea: MeasureArea) => void;
+    spectrogramMeasureAreas: SpectrogramMeasureAreas,
+    setSpectrogramMeasureArea: (id: number, spectrogramPlotType: SpectrogramType, measureArea: MeasureArea | null) => void;
     isSpectrogramSyncEnabled: boolean;
     setIsSpectrogramSyncEnabled: (isEnabled: boolean) => void;
     syncedSpectrogramView: SyncedSpectrogramView | null;
@@ -89,13 +90,18 @@ export const expandSectionSlice: StateCreator<MassiviAppState, [], [], AnchorVal
             }))
         ),
 
-    spectrogramMeasureAreas: DEFAULT_SPECTROGRAM_MEASURE_AREAS,
-    setSpectrogramMeasureArea: (spectrogramPlotType, measureArea) =>
+    spectrogramMeasureAreas: {},
+    setSpectrogramMeasureArea: (id, spectrogramPlotType, measureArea) =>
         set(
             updateSlice(StoreSlices.ANCHOR_VALIDATION_SECTION, (anchorValidationSection) => ({
                 spectrogramMeasureAreas: {
                     ...anchorValidationSection.spectrogramMeasureAreas,
-                    [spectrogramPlotType]: measureArea
+                    [id]: {
+                        ...anchorValidationSection.spectrogramMeasureAreas[
+                            id
+                        ],
+                        [spectrogramPlotType]: measureArea,
+                    }
                 }
             }))
         ),
