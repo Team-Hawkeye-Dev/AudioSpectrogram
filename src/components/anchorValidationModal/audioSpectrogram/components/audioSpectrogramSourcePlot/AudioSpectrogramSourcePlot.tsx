@@ -1,6 +1,7 @@
 import { useAudioSpectrogramUrl } from "../../hooks/useAudioSpectrogramUrl"
 import { useAudioSpectrogramViewer } from "../../hooks/useAudioSpectrogramViewer"
 import { useZoomSelection } from "../../hooks/useZoomSelection"
+import { useMeasureSelection } from "../../hooks/useMeasureSelection"
 import { SPECTROGRAM_TITLE } from "../../consts/audioSpectrogram.consts"
 import { useSpectrogramSync } from "../../hooks/useSpectrogramSync"
 import type { AudioSpectrogramSource } from "../../types/audioSpectrogram.types"
@@ -15,6 +16,7 @@ export const AudioSpectrogramSourcePlot = ({
     const { audioUrl, pickingLabelData } = useAudioSpectrogramUrl(audioGuid, spectrogramType)
     const viewer = useAudioSpectrogramViewer(audioUrl, maxHz, spectrogramType, pickingLabelData)
     const zoom = useZoomSelection(viewer)
+    const measure = useMeasureSelection({ ...viewer, maxFrequencyHz: maxHz })
     const sync = useSpectrogramSync({ ...viewer, resetZoom: zoom.resetZoom })
     const { spectrogramContainerRef, isPlaying, detections, isReadyAudio, togglePlay, playbackPosition } = viewer 
 
@@ -27,6 +29,7 @@ export const AudioSpectrogramSourcePlot = ({
             spectrogramContainerRef={spectrogramContainerRef}
             isReadyAudio={isReadyAudio}
             zoom={zoom}
+            measure={measure}
             playback={{ isPlaying, togglePlay, playbackPosition }}
             detections={detections}
             sync={sync}

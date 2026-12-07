@@ -13,6 +13,31 @@ export interface AudioSpectrogramZoomControls {
     resetZoom: () => void;
 }
 
+export interface MeasureArea {
+    startTimeSeconds: number;
+    endTimeSeconds: number;
+    startFrequencyHz: number;
+    endFrequencyHz: number;
+}
+
+export interface MeasureBox {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+}
+
+export interface AudioSpectrogramMeasureControls {
+    measureArea: MeasureArea | null;
+    measureBox: MeasureBox | null;
+    isMeasuring: boolean;
+    onMeasureStart: (event: PointerEvent<HTMLDivElement>) => void;
+    onMeasureMove: (event: PointerEvent<HTMLDivElement>) => void;
+    onMeasureEnd: () => void;
+    onMeasureCancel: () => void;
+    clearMeasureArea: () => void;
+}
+
 export interface PlaybackPosition {
     currentTime: number;
     progressLinePx: number;
@@ -41,6 +66,7 @@ export interface AudioSpectrogramViewerProps {
     stepHz: number;
     spectrogramContainerRef: RefObject<HTMLDivElement | null>;
     zoom: AudioSpectrogramZoomControls;
+    measure: AudioSpectrogramMeasureControls;
     playback: AudioSpectrogramPlaybackControls;
     detections: AudioSpectrogramDetectionControls;
     sync: AudioSpectrogramSyncControls;
