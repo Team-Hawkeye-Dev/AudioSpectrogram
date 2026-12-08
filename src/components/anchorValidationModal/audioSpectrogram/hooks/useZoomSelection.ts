@@ -38,7 +38,10 @@ export const useZoomSelection = ({
   const applyYAxisView = useCallback((nextView: FrequencyView) => {
     const spectrogramPlugin = spectrogramPluginRef.current;
     if (!spectrogramPlugin) return;
-    const yAxisZoomFactor = maxFrequencyHz / (nextView.maxHz - nextView.minHz);
+
+    const nextVisibleSpanHz = nextView.maxHz - nextView.minHz
+    if (nextVisibleSpanHz <= 0 || maxFrequencyHz <=0) return 
+    const yAxisZoomFactor = maxFrequencyHz / nextVisibleSpanHz;
     const hiddenAbovePercent = (maxFrequencyHz - nextView.maxHz) / maxFrequencyHz * FULL_PERCENT;
 
     spectrogramPlugin['wrapper'].style.overflow = 'hidden';
@@ -47,20 +50,20 @@ export const useZoomSelection = ({
     setFrequencyView(nextView);
   }, [spectrogramPluginRef, maxFrequencyHz]);
 
-  const zoomInYAxis = (selectionTopRatio: number, selectionBottomRatio: number) => {
+  const zoomInYAxis = useCallback((selectionTopRatio: number, selectionBottomRatio: number) => {
     const selectionMaxHz = frequencyView.maxHz - selectionTopRatio * visibleSpanHz;
     const selectionSpanHz = (selectionBottomRatio - selectionTopRatio) * visibleSpanHz;
     const nextVisibleSpanHz = Math.max(selectionSpanHz, MAX_ZOOM_VISIBLE_HZ);
     const nextMinHz = Math.max(FREQUENCY_MIN_HZ, selectionMaxHz - nextVisibleSpanHz);
     applyYAxisView({ minHz: nextMinHz, maxHz: nextMinHz + nextVisibleSpanHz });
-  };
+  }, [frequencyView, visibleSpanHz, applyYAxisView]);
 
-  const zoomOutYAxis = () => {
+  const zoomOutYAxis = useCallback(() => {
     const halfVisibleSpanHz = visibleSpanHz * CONTAINER_CENTER_RATIO;
     const nextMinHz = Math.max(FREQUENCY_MIN_HZ, frequencyView.minHz - halfVisibleSpanHz);
     const nextMaxHz = Math.min(maxFrequencyHz, frequencyView.maxHz + halfVisibleSpanHz);
     applyYAxisView({ minHz: nextMinHz, maxHz: nextMaxHz });
-  };
+  }, [frequencyView, visibleSpanHz, maxFrequencyHz, applyYAxisView]);
 
   const minXAxisZoom = useMemo(() => {
     if (!initialView || !spectrogramContainer) return initialView?.minPxPerSec ?? 0;
