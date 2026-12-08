@@ -65,6 +65,8 @@ export interface HoverPoint {
     yPx: number;
     timeSeconds: number;
     frequencyHz: number;
+    isRightHalf: boolean;
+    isBottomHalf: boolean;
 }
 
 export interface AudioSpectrogramHoverControls {

@@ -1,10 +1,7 @@
 import type { RefObject } from "react";
 import type {
-<<<<<<< HEAD
   AudioSpectrogramMeasureControls,
-=======
   AudioSpectrogramHoverControls,
->>>>>>> 1d205b6 (change only the hook later)
   AudioSpectrogramPlaybackControls,
   AudioSpectrogramZoomControls,
 } from "../../types";
@@ -23,6 +20,9 @@ import {
 import { Tooltip } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import { HOVER_TOOLTIP_OFFSET_PX } from "../../consts";
+
+// TODO: placeholder formatter, replace with the real one
+const formatMeasureFrequency = (value: number): string => value.toFixed(2);
 
 interface WavePlotViewProps {
   spectrogramContainerRef: RefObject<HTMLDivElement | null>;

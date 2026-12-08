@@ -27,11 +27,7 @@ export const AudioSpectrogramViewer = ({
       <SpectrogramHeader title={title} />
       <SpectrogramPlotRow>
         <FrequencyLabels maxHz={maxHz} stepHz={stepHz} />
-<<<<<<< HEAD
-        <WavePlotView spectrogramContainerRef={spectrogramContainerRef} zoom={zoom} measure={measure} playback={playback} isReadyAudio={isReadyAudio}/>
-=======
-        <WavePlotView spectrogramContainerRef={spectrogramContainerRef} zoom={zoom} playback={playback} hover={hover} />
->>>>>>> 1d205b6 (change only the hook later)
+        <WavePlotView spectrogramContainerRef={spectrogramContainerRef} zoom={zoom} measure={measure} playback={playback} hover={hover} isReadyAudio={isReadyAudio} />
       </SpectrogramPlotRow>
       <SpectrogramControlsRow zoom={zoom} playback={playback} detections={detections} sync={sync} isReadyAudio={isReadyAudio} />
     </SpectrogramRowContainer>
