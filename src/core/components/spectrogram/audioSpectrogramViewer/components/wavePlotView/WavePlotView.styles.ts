@@ -41,6 +41,7 @@ export const ProgressTimeTooltip = styled(Box)(({theme}) => ({
     zIndex: theme.zIndex.tooltip
 }))
 
+<<<<<<< HEAD
 export const ClearMeasureOverlay = styled(Box)(({theme}) => ({
     position: 'absolute',
     top: theme.spacing(1),
@@ -73,3 +74,16 @@ export const ClearMeasureButton = styled(Box)(({theme}) => ({
    },
 }))
 
+=======
+export const HoverTooltip = styled(Box)(({theme}) => ({
+    position: 'absolute',
+    padding: theme.spacing(0.25, 0.75),
+    borderRadius: theme.shape.borderRadius,
+    backgroundColor: alpha(theme.palette.common.black, 0.75),
+    color: theme.palette.common.white,
+    fontSize: theme.typography.caption.fontSize,
+    whiteSpace: 'nowrap',
+    pointerEvents: 'none',
+    zIndex: theme.zIndex.tooltip
+}))
+>>>>>>> 1d205b6 (change only the hook later)

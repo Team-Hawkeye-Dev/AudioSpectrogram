@@ -1,6 +1,10 @@
 import type { RefObject } from "react";
 import type {
+<<<<<<< HEAD
   AudioSpectrogramMeasureControls,
+=======
+  AudioSpectrogramHoverControls,
+>>>>>>> 1d205b6 (change only the hook later)
   AudioSpectrogramPlaybackControls,
   AudioSpectrogramZoomControls,
 } from "../../types";
@@ -10,6 +14,7 @@ import { MeasureSelection } from "../measureSelection/MeasureSelection";
 import {
   ClearMeasureButton,
   ClearMeasureOverlay,
+  HoverTooltip,
   ProgressTimeTooltip,
   WavePlotContainer,
   WavePlotWrapper,
@@ -17,11 +22,13 @@ import {
 } from "./WavePlotView.styles";
 import { Tooltip } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
+import { HOVER_TOOLTIP_OFFSET_PX } from "../../consts";
 
 interface WavePlotViewProps {
   spectrogramContainerRef: RefObject<HTMLDivElement | null>;
   zoom: AudioSpectrogramZoomControls;
   measure: AudioSpectrogramMeasureControls;
+  hover: AudioSpectrogramHoverControls;
   playback: AudioSpectrogramPlaybackControls;
   isReadyAudio: boolean;
 }
@@ -30,12 +37,14 @@ export const WavePlotView = ({
   spectrogramContainerRef,
   zoom,
   measure,
+  hover,
   playback,
   isReadyAudio,
 }: WavePlotViewProps) => {
   const { selection, onDragStart, onDragMove, onDragEnd } = zoom;
   const { measureArea, measureBox, isMeasuring, onMeasureStart, onMeasureMove, onMeasureEnd, onMeasureCancel } = measure;
   const zoomSelection = selection ? getZoomSelection(selection) : null;
+  const { hoverPoint, onHoverMove, onHoverLeave } = hover;
   const { playbackPosition } = playback;
 
   const hasCommittedMeasure = !!measureArea && !isMeasuring;
@@ -60,11 +69,13 @@ export const WavePlotView = ({
         onPointerMove={(event) => {
           onDragMove(event);
           onMeasureMove(event);
+          onHoverMove(event);
         }}
         onPointerUp={(event) => {
           onDragEnd(event);
           onMeasureEnd();
         }}
+        onPointerLeave={onHoverLeave}
         onPointerCancel={onMeasureCancel}
         onLostPointerCapture={onMeasureCancel}
         onContextMenu={(event) => {
@@ -97,6 +108,14 @@ export const WavePlotView = ({
         <ProgressTimeTooltip style={{ transform: `translateX(${playbackPosition.progressLinePx}px)` }}>
           {timeFormat(playbackPosition.currentTime)}
         </ProgressTimeTooltip>
+        {hoverPoint && (
+          <HoverTooltip style={{
+            left: hoverPoint.xPx + HOVER_TOOLTIP_OFFSET_PX,
+            top: hoverPoint.yPx + HOVER_TOOLTIP_OFFSET_PX,
+          }}>
+            {`F: ${formatMeasureFrequency(hoverPoint.frequencyHz)}, T: ${formatMeasureFrequency(hoverPoint.timeSeconds)}`}
+          </HoverTooltip>
+        )}
       </WavePlotWrapper>
     </WavePlotContainer>
   );

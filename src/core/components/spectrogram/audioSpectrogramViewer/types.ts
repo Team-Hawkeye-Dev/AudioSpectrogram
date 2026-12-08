@@ -60,6 +60,19 @@ export interface AudioSpectrogramSyncControls {
     toggleSync: () => void;
 }
 
+export interface HoverPoint {
+    xPx: number;
+    yPx: number;
+    timeSeconds: number;
+    frequencyHz: number;
+}
+
+export interface AudioSpectrogramHoverControls {
+    hoverPoint: HoverPoint | null;
+    onHoverMove: (event: PointerEvent<HTMLDivElement>) => void;
+    onHoverLeave: () => void;
+}
+
 export interface AudioSpectrogramViewerProps {
     title: string;
     maxHz: number;
@@ -68,6 +81,7 @@ export interface AudioSpectrogramViewerProps {
     zoom: AudioSpectrogramZoomControls;
     measure: AudioSpectrogramMeasureControls;
     playback: AudioSpectrogramPlaybackControls;
+    hover: AudioSpectrogramHoverControls;
     detections: AudioSpectrogramDetectionControls;
     sync: AudioSpectrogramSyncControls;
     isReadyAudio: boolean;
