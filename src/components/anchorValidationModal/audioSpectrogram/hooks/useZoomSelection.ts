@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ZoomSelectionProps } from '../types/audioSpectrogram.types';
 import { useDragSelection } from './useDragSelection';
 import { useWheelScroll } from './useWheelScroll';
@@ -32,8 +32,7 @@ export const useZoomSelection = ({
   const [frequencyView, setFrequencyView] = useState<FrequencyView>(fullFrequencyView);
   const visibleSpanHz = frequencyView.maxHz - frequencyView.minHz;
   const isMaxYAxisZoom = visibleSpanHz <= MAX_ZOOM_VISIBLE_HZ;
-
-  if (!isReadyAudio && frequencyView !== fullFrequencyView) setFrequencyView(fullFrequencyView);
+  const isFullFrequencyView = frequencyView.minHz === FREQUENCY_MIN_HZ &&  frequencyView.maxHz === maxFrequencyHz;
 
   const applyYAxisView = useCallback((nextView: FrequencyView) => {
     const spectrogramPlugin = spectrogramPluginRef.current;
@@ -49,6 +48,10 @@ export const useZoomSelection = ({
     spectrogramPlugin['canvasContainer'].style.transform = `scaleY(${yAxisZoomFactor}) translateY(-${hiddenAbovePercent}%)`;
     setFrequencyView(nextView);
   }, [spectrogramPluginRef, maxFrequencyHz]);
+
+  useEffect(() => {
+    if (!isReadyAudio && !isFullFrequencyView) applyYAxisView(fullFrequencyView)
+  }, [isReadyAudio, isFullFrequencyView, applyYAxisView, fullFrequencyView])
 
   const zoomInYAxis = useCallback((selectionTopRatio: number, selectionBottomRatio: number) => {
     const selectionMaxHz = frequencyView.maxHz - selectionTopRatio * visibleSpanHz;
