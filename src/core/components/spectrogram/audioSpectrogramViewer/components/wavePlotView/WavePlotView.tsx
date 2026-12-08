@@ -6,6 +6,7 @@ import type {
   AudioSpectrogramZoomControls,
 } from "../../types";
 import { timeFormat } from "../../utils/formatPlaybackTime";
+import { formatMeasureFrequency } from "../../utils/formatMeasureValues";
 import { getZoomSelection } from "../../utils/selectionHighlight";
 import { MeasureSelection } from "../measureSelection/MeasureSelection";
 import {
@@ -20,9 +21,6 @@ import {
 import { Tooltip } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import { HOVER_TOOLTIP_OFFSET_PX } from "../../consts";
-
-// TODO: placeholder formatter, replace with the real one
-const formatMeasureFrequency = (value: number): string => value.toFixed(2);
 
 interface WavePlotViewProps {
   spectrogramContainerRef: RefObject<HTMLDivElement | null>;
@@ -48,6 +46,13 @@ export const WavePlotView = ({
   const { playbackPosition } = playback;
 
   const hasCommittedMeasure = !!measureArea && !isMeasuring;
+
+  const hoverTooltipPosition = hoverPoint && {
+    left: hoverPoint.xPx + HOVER_TOOLTIP_OFFSET_PX,
+    top: hoverPoint.yPx + HOVER_TOOLTIP_OFFSET_PX,
+  };
+  const hoverTooltipText = hoverPoint &&
+    `F: ${formatMeasureFrequency(hoverPoint.frequencyHz)}, T: ${timeFormat(hoverPoint.timeSeconds)}`;
 
   const clearMeasureButton = (
     <ClearMeasureButton>
@@ -108,13 +113,8 @@ export const WavePlotView = ({
         <ProgressTimeTooltip style={{ transform: `translateX(${playbackPosition.progressLinePx}px)` }}>
           {timeFormat(playbackPosition.currentTime)}
         </ProgressTimeTooltip>
-        {hoverPoint && (
-          <HoverTooltip style={{
-            left: hoverPoint.xPx + HOVER_TOOLTIP_OFFSET_PX,
-            top: hoverPoint.yPx + HOVER_TOOLTIP_OFFSET_PX,
-          }}>
-            {`F: ${formatMeasureFrequency(hoverPoint.frequencyHz)}, T: ${formatMeasureFrequency(hoverPoint.timeSeconds)}`}
-          </HoverTooltip>
+        {hoverTooltipPosition && (
+          <HoverTooltip style={hoverTooltipPosition}>{hoverTooltipText}</HoverTooltip>
         )}
       </WavePlotWrapper>
     </WavePlotContainer>
