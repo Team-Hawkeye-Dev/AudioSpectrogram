@@ -77,6 +77,7 @@ export const useZoomSelection = ({
   const { selection, onDragStart, onDragMove, onDragEnd } = useDragSelection({
     spectrogramContainerRef,
     waveSurferInstanceRef,
+    spectrogramPluginRef,
     spectrogramPlotType,
     isReadyAudio,
     minXAxisZoomPxPerSec: minXAxisZoom,

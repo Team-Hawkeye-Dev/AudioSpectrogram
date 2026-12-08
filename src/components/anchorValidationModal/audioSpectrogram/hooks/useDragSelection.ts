@@ -1,4 +1,4 @@
-import { useCallback, useState, useRef, type PointerEvent } from 'react';
+import { useCallback, useState, useRef, type PointerEvent, type RefObject } from 'react';
 import type WaveSurfer from 'wavesurfer.js';
 import { useSnackbar } from 'notistack';
 import { CLICK_MAX_DRAG_PX, CONTAINER_CENTER_RATIO, DRAG_ZOOM_OUT_FACTOR, MAX_ZOOM_CANVAS_PX, MAX_ZOOM_VISIBLE_SECONDS, MIN_ZOOM_SELECTION_PX, TIME_AXIS_HEIGHT_PX } from '../consts/audioSpectrogram.consts';
@@ -6,8 +6,10 @@ import type { SpectrogramInteractionContext } from '../types/audioSpectrogram.ty
 import type { DragSelection } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 import { isFrequencySelection } from '../../../../core/components/spectrogram/audioSpectrogramViewer/utils/selectionHighlight';
 import { useMassiviAppStore } from '../../../../store/useStore';
+import type WindowedSpectrogramPlugin from 'wavesurfer.js/dist/plugins/spectrogram-windowed.js';
 
 interface UseDragSelectionProps extends SpectrogramInteractionContext {
+    spectrogramPluginRef: RefObject<WindowedSpectrogramPlugin | null>;
     minXAxisZoomPxPerSec: number;
     onXAxisZoomIn: (minPxPerSec: number, scrollTime: number) => void
     onXAxisZoomOut: (minPxPerSec: number, scrollTime: number) => void
@@ -19,7 +21,7 @@ interface UseDragSelectionProps extends SpectrogramInteractionContext {
 const LEFT_MOUSE_CLICK = 0
 
 export const useDragSelection = ({
-spectrogramPlotType, spectrogramContainerRef, waveSurferInstanceRef, isReadyAudio, minXAxisZoomPxPerSec, onXAxisZoomIn, onXAxisZoomOut, onYAxisZoomIn, onYAxisZoomOut, isMaxYAxisZoom
+spectrogramPlotType, spectrogramContainerRef, spectrogramPluginRef, waveSurferInstanceRef, isReadyAudio, minXAxisZoomPxPerSec, onXAxisZoomIn, onXAxisZoomOut, onYAxisZoomIn, onYAxisZoomOut, isMaxYAxisZoom
 }: UseDragSelectionProps) => {
     const audioDuration = useMassiviAppStore((state) => state.anchorValidationSection.spectrogramAudioDuration[spectrogramPlotType])
     const setSpectrogramWindow = useMassiviAppStore((state) => state.anchorValidationSection.setSpectrogramWindow)
@@ -32,7 +34,9 @@ spectrogramPlotType, spectrogramContainerRef, waveSurferInstanceRef, isReadyAudi
 
     const getRect = (target: HTMLElement) => target.getBoundingClientRect()
 
-    const getSpectrogramHeightPx = (target: HTMLElement) => target.clientHeight - TIME_AXIS_HEIGHT_PX
+    //The canvas height is measured once when the plugin is created, so the drag
+    //ratio must use that same height and not the fluid wrapper height
+    const getSpectrogramHeightPx = (target: HTMLElement) => spectrogramPluginRef.current?.['height'] ?? target.clientHeight - TIME_AXIS_HEIGHT_PX
 
     const getPointerYWithinPlotPx = (event: PointerEvent<HTMLDivElement>) => {
         const spectrogramHeightPx = getSpectrogramHeightPx(event.currentTarget)
@@ -157,7 +161,7 @@ spectrogramPlotType, spectrogramContainerRef, waveSurferInstanceRef, isReadyAudi
        const finalSelection = { ...selection, currentXPx: endXPx, currentYPx: endYPx }
        if (isFrequencySelection(finalSelection)) {
         const isTooSmallYAxisZoomIn = dragYPx > 0 && dragYPx < MIN_ZOOM_SELECTION_PX
-        if (isTooSmallYAxisZoomIn) {
+        if (isTooSmallYAxisZoomIn) {                                                                                                                                             
             showSelectionTooSmall()
             return
         }
