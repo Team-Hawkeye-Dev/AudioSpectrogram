@@ -62,7 +62,7 @@ export const useZoomSelection = ({
     applyYAxisView({ minHz: nextMinHz, maxHz: nextMaxHz });
   };
 
-  const minZoom = useMemo(() => {
+  const minXAxisZoom = useMemo(() => {
     if (!initialView || !spectrogramContainer) return initialView?.minPxPerSec ?? 0;
     const fitToWidthPxPerSec = spectrogramContainer.clientWidth / audioDuration;
     return Math.max(initialView.minPxPerSec, fitToWidthPxPerSec);
@@ -73,11 +73,11 @@ export const useZoomSelection = ({
     waveSurferInstanceRef,
     spectrogramPlotType,
     isReadyAudio,
-    minZoomPxPerSec: minZoom,
-    onZoomIn: (minPxPerSec, scrollTime) => {
+    minXAxisZoomPxPerSec: minXAxisZoom,
+    onXAxisZoomIn: (minPxPerSec, scrollTime) => {
       applyZoomView({ minPxPerSec, scrollTime });
     },
-    onZoomOut: (minPxPerSec, scrollTime) => {
+    onXAxisZoomOut: (minPxPerSec, scrollTime) => {
       applyZoomView({ minPxPerSec, scrollTime });
     },
     onYAxisZoomIn: zoomInYAxis,
@@ -86,9 +86,9 @@ export const useZoomSelection = ({
   });
 
   const resetZoom = useCallback(() => {
-    applyZoomView({minPxPerSec: minZoom, scrollTime: 0})
+    applyZoomView({minPxPerSec: minXAxisZoom, scrollTime: 0})
     applyYAxisView(fullFrequencyView)
-  }, [minZoom, applyZoomView, applyYAxisView, fullFrequencyView]);
+  }, [minXAxisZoom, applyZoomView, applyYAxisView, fullFrequencyView]);
 
   return {
     selection,

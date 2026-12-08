@@ -1,8 +1,8 @@
 import type { PointerEvent, RefObject } from "react";
 
 export interface DragSelection {
-    startPx: number;
-    currentPx: number;
+    startXPx: number;
+    currentXPx: number;
     startYPx: number;
     currentYPx: number;
 }
