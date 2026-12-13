@@ -14,7 +14,6 @@ export type SpectrogramWindow = {
     currentEndTime: number;
 };
 
-// Time window shared between synced spectrograms
 export type SyncedXAxisView = {
     startTime: number;
     visibleSeconds: number;
@@ -43,7 +42,6 @@ export type AnchorValidationSlice = {
     setIsSpectrogramSyncEnabled: (isEnabled: boolean) => void;
     syncedXAxisView: SyncedXAxisView | null;
     setSyncedXAxisView: (syncedXAxisView: SyncedXAxisView | null) => void;
-    // Frequency band shared between synced spectrograms, null means every spectrogram shows its full range
     syncedYAxisView: FrequencyView | null;
     setSyncedYAxisView: (syncedYAxisView: FrequencyView | null) => void;
 };
