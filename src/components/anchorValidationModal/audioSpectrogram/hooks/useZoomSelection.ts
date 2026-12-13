@@ -100,6 +100,7 @@ export const useZoomSelection = ({
   return {
     selection,
     frequencyView,
+    applyYAxisView,
     onDragStart,
     onDragMove,
     onDragEnd,
