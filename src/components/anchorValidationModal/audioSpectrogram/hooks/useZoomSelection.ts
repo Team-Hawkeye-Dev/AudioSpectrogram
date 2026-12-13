@@ -5,6 +5,7 @@ import { useWheelScroll } from './useWheelScroll';
 import { CONTAINER_CENTER_RATIO, FREQUENCY_MIN_HZ, FULL_PERCENT, MAX_ZOOM_VISIBLE_HZ } from '../consts/audioSpectrogram.consts';
 import type { FrequencyView } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 import { useMassiviAppStore } from '../../../../store/useStore';
+import { getSharedYAxisView } from '../utils/yAxisView';
 
 export const useZoomSelection = ({
   spectrogramContainerRef,
@@ -20,6 +21,8 @@ export const useZoomSelection = ({
   const initialView = initialViewRef.current;
 
   const audioDuration = useMassiviAppStore((state) => state.anchorValidationSection.spectrogramAudioDuration[spectrogramPlotType])
+  const isSynced = useMassiviAppStore((state) => state.anchorValidationSection.isSpectrogramSyncEnabled);
+  const setSyncedYAxisView = useMassiviAppStore((state) => state.anchorValidationSection.setSyncedYAxisView);
 
   useWheelScroll({
     spectrogramContainerRef,
@@ -49,6 +52,11 @@ export const useZoomSelection = ({
     setFrequencyView(nextView);
   }, [spectrogramPluginRef, maxFrequencyHz]);
 
+  const zoomYAxisTo = useCallback((nextView: FrequencyView) => {
+    applyYAxisView(nextView);
+    if (isSynced) setSyncedYAxisView(getSharedYAxisView(nextView, maxFrequencyHz));
+  }, [applyYAxisView, isSynced, setSyncedYAxisView, maxFrequencyHz]);
+
   useEffect(() => {
     if (!isReadyAudio && !isFullFrequencyView) applyYAxisView(fullFrequencyView)
   }, [isReadyAudio, isFullFrequencyView, applyYAxisView, fullFrequencyView])
@@ -58,15 +66,15 @@ export const useZoomSelection = ({
     const selectionSpanHz = (selectionBottomRatio - selectionTopRatio) * visibleSpanHz;
     const nextVisibleSpanHz = Math.max(selectionSpanHz, MAX_ZOOM_VISIBLE_HZ);
     const nextMinHz = Math.max(FREQUENCY_MIN_HZ, selectionMaxHz - nextVisibleSpanHz);
-    applyYAxisView({ minHz: nextMinHz, maxHz: nextMinHz + nextVisibleSpanHz });
-  }, [frequencyView, visibleSpanHz, applyYAxisView]);
+    zoomYAxisTo({ minHz: nextMinHz, maxHz: nextMinHz + nextVisibleSpanHz });
+  }, [frequencyView, visibleSpanHz, zoomYAxisTo]);
 
   const zoomOutYAxis = useCallback(() => {
     const halfVisibleSpanHz = visibleSpanHz * CONTAINER_CENTER_RATIO;
     const nextMinHz = Math.max(FREQUENCY_MIN_HZ, frequencyView.minHz - halfVisibleSpanHz);
     const nextMaxHz = Math.min(maxFrequencyHz, frequencyView.maxHz + halfVisibleSpanHz);
-    applyYAxisView({ minHz: nextMinHz, maxHz: nextMaxHz });
-  }, [frequencyView, visibleSpanHz, maxFrequencyHz, applyYAxisView]);
+    zoomYAxisTo({ minHz: nextMinHz, maxHz: nextMaxHz });
+  }, [frequencyView, visibleSpanHz, maxFrequencyHz, zoomYAxisTo]);
 
   const minXAxisZoom = useMemo(() => {
     if (!initialView || !spectrogramContainer) return initialView?.minPxPerSec ?? 0;
@@ -94,8 +102,8 @@ export const useZoomSelection = ({
 
   const resetZoom = useCallback(() => {
     applyZoomView({minPxPerSec: minXAxisZoom, scrollTime: 0})
-    applyYAxisView(fullFrequencyView)
-  }, [minXAxisZoom, applyZoomView, applyYAxisView, fullFrequencyView]);
+    zoomYAxisTo(fullFrequencyView)
+  }, [minXAxisZoom, applyZoomView, zoomYAxisTo, fullFrequencyView]);
 
   return {
     selection,

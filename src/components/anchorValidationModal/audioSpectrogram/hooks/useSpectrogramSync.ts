@@ -1,11 +1,11 @@
 import { useEffect, type RefObject } from 'react';
 import type WaveSurfer from 'wavesurfer.js';
 import { useSnackbar } from 'notistack';
-import { FREQUENCY_MIN_HZ, SYNC_TOLERANCE_PX } from '../consts/audioSpectrogram.consts';
 import { setWaveSurferScrollCallback, setWaveSurferZoomCallback } from '../utils/spectrogramActions';
+import { followSyncedXAxisView, getVisibleXAxisView } from '../utils/xAxisView';
+import { followSyncedYAxisView } from '../utils/yAxisView';
 import type { InitialView } from '../types/audioSpectrogram.types';
 import type { AudioSpectrogramSyncControls, FrequencyView } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
-import type { SyncedXAxisView } from '../../../../store/slices/anchorValidationSectionSlice';
 import { useMassiviAppStore } from '../../../../store/useStore';
 
 interface UseSpectrogramSyncProps {
@@ -17,65 +17,6 @@ interface UseSpectrogramSyncProps {
   frequencyView: FrequencyView;
   applyYAxisView: (view: FrequencyView) => void;
 }
-
-const isOutOfSync = (differencePx: number) => Math.abs(differencePx) >= SYNC_TOLERANCE_PX;
-
-const getVisibleXAxisView = (waveSurfer: WaveSurfer): SyncedXAxisView => {
-  const pxPerSec = waveSurfer.options.minPxPerSec;
-  const visibleWidthPx = waveSurfer.getWidth();
-  const startTime = waveSurfer.getScroll() / pxPerSec;
-  const visibleSeconds = visibleWidthPx / pxPerSec;
-
-  return { startTime, visibleSeconds };
-};
-
-const followSyncedXAxisView = (waveSurfer: WaveSurfer, syncedXAxisView: SyncedXAxisView, applyZoomView: (view: InitialView) => void) => {
-  const currentPxPerSec = waveSurfer.options.minPxPerSec;
-  const currentScrollPx = waveSurfer.getScroll();
-  const visibleWidthPx = waveSurfer.getWidth();
-
-  const targetPxPerSec = visibleWidthPx / syncedXAxisView.visibleSeconds;
-  const targetScrollPx = syncedXAxisView.startTime * targetPxPerSec;
-  const zoomDifferencePx = (targetPxPerSec - currentPxPerSec) * syncedXAxisView.visibleSeconds;
-  const scrollDifferencePx = targetScrollPx - currentScrollPx;
-
-  if (isOutOfSync(zoomDifferencePx)) {
-    applyZoomView({ minPxPerSec: targetPxPerSec, scrollTime: syncedXAxisView.startTime });
-    return;
-  }
-  if (isOutOfSync(scrollDifferencePx)) waveSurfer.setScroll(targetScrollPx);
-};
-
-const isSameYAxisView = (firstView: FrequencyView, secondView: FrequencyView) =>
-  firstView.minHz === secondView.minHz && firstView.maxHz === secondView.maxHz;
-
-const getFullYAxisView = (maxFrequencyHz: number): FrequencyView => ({ minHz: FREQUENCY_MIN_HZ, maxHz: maxFrequencyHz });
-
-const fitSyncedYAxisViewToPlot = (syncedYAxisView: FrequencyView | null, maxFrequencyHz: number): FrequencyView => {
-  if (!syncedYAxisView) return getFullYAxisView(maxFrequencyHz);
-
-  const syncedSpanHz = syncedYAxisView.maxHz - syncedYAxisView.minHz;
-  const visibleSpanHz = Math.min(syncedSpanHz, maxFrequencyHz);
-  const visibleMaxHz = Math.min(syncedYAxisView.maxHz, maxFrequencyHz);
-  const visibleMinHz = Math.max(FREQUENCY_MIN_HZ, visibleMaxHz - visibleSpanHz);
-
-  return { minHz: visibleMinHz, maxHz: visibleMinHz + visibleSpanHz };
-};
-
-const getSharedYAxisView = (frequencyView: FrequencyView, maxFrequencyHz: number): FrequencyView | null => {
-  const isFullYAxisView = isSameYAxisView(frequencyView, getFullYAxisView(maxFrequencyHz));
-  return isFullYAxisView ? null : frequencyView;
-};
-
-const followSyncedYAxisView = (
-  frequencyView: FrequencyView,
-  syncedYAxisView: FrequencyView | null,
-  maxFrequencyHz: number,
-  applyYAxisView: (view: FrequencyView) => void,
-) => {
-  const targetYAxisView = fitSyncedYAxisViewToPlot(syncedYAxisView, maxFrequencyHz);
-  if (!isSameYAxisView(targetYAxisView, frequencyView)) applyYAxisView(targetYAxisView);
-};
 
 export const useSpectrogramSync = ({
   waveSurferInstanceRef,
@@ -123,16 +64,8 @@ export const useSpectrogramSync = ({
 
   useEffect(() => {
     if (!isSyncActive) return;
-
-    const isAlreadySynced = isSameYAxisView(frequencyView, fitSyncedYAxisViewToPlot(syncedYAxisView, maxFrequencyHz));
-    if (isAlreadySynced) return;
-    setSyncedYAxisView(getSharedYAxisView(frequencyView, maxFrequencyHz));
-  }, [isSyncActive, frequencyView, maxFrequencyHz, setSyncedYAxisView]);
-
-  useEffect(() => {
-    if (!isSyncActive) return;
     followSyncedYAxisView(frequencyView, syncedYAxisView, maxFrequencyHz, applyYAxisView);
-  }, [isSyncActive, syncedYAxisView, maxFrequencyHz, applyYAxisView]);
+  }, [isSyncActive, frequencyView, syncedYAxisView, maxFrequencyHz, applyYAxisView]);
 
   const enableSync = () => {
     setIsSynced(true);
