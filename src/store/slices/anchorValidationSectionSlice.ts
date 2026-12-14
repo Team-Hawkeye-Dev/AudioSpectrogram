@@ -5,6 +5,7 @@ import {
     DEFAULT_SPECTROGRAM_WINDOWS,
     type SpectrogramType,
 } from '../../components/anchorValidationModal/audioSpectrogram/consts/audioSpectrogram.consts';
+import type { MeasureArea } from '../../core/components/spectrogram/audioSpectrogramViewer/types';
 import { updateSlice } from '../storeSlices';
 import { StoreSlices, type MassiviAppState } from '../useStore';
 
@@ -12,6 +13,13 @@ export type SpectrogramWindow = {
     currentStartTime: number;
     currentEndTime: number;
 };
+
+export type SyncedSpectrogramView = {
+    startTime: number;
+    visibleSeconds: number;
+};
+
+export type SpectrogramMeasureAreas = Record<number, Record<SpectrogramType, MeasureArea | null>>
 
 export type AnchorValidationSlice = {
     isAnchorValidationModalOpen: boolean;
@@ -28,14 +36,24 @@ export type AnchorValidationSlice = {
     ) => void;
     spectrogramAudioDuration: Record<SpectrogramType, number>;
     setSpectrogramAudioDuration: (spectrogramPlotType: SpectrogramType, audioDuration: number) => void;
+    spectrogramMeasureAreas: SpectrogramMeasureAreas,
+    setSpectrogramMeasureArea: (id: number, spectrogramPlotType: SpectrogramType, measureArea: MeasureArea | null) => void;
+    isSpectrogramSyncEnabled: boolean;
+    setIsSpectrogramSyncEnabled: (isEnabled: boolean) => void;
+    syncedSpectrogramView: SyncedSpectrogramView | null;
+    setSyncedSpectrogramView: (syncedView: SyncedSpectrogramView | null) => void;
 };
 
-export const expandSectionSlice: StateCreator<MassiviAppState, [], [], AnchorValidationSlice> = (set) => ({
+export const anchorValidationSectionSlice: StateCreator<MassiviAppState, [], [], AnchorValidationSlice> = (set) => ({
     isAnchorValidationModalOpen: false,
     setIsAnchorValidationModalOpen: (open) =>
         set(
             updateSlice(StoreSlices.ANCHOR_VALIDATION_SECTION, {
-                isAnchorValidationModalOpen: open
+                isAnchorValidationModalOpen: open, 
+                ...(open ? {} : {
+                    isSpectrogramSyncEnabled: true,
+                    syncedSpectrogramView: null,
+                }),
             })
         ),
 
@@ -70,5 +88,37 @@ export const expandSectionSlice: StateCreator<MassiviAppState, [], [], AnchorVal
                     [spectrogramPlotType]: audioDuration
                 }
             }))
+        ),
+
+    spectrogramMeasureAreas: {},
+    setSpectrogramMeasureArea: (id, spectrogramPlotType, measureArea) =>
+        set(
+            updateSlice(StoreSlices.ANCHOR_VALIDATION_SECTION, (anchorValidationSection) => ({
+                spectrogramMeasureAreas: {
+                    ...anchorValidationSection.spectrogramMeasureAreas,
+                    [id]: {
+                        ...anchorValidationSection.spectrogramMeasureAreas[
+                            id
+                        ],
+                        [spectrogramPlotType]: measureArea,
+                    }
+                }
+            }))
+        ),
+
+    isSpectrogramSyncEnabled: true,
+    setIsSpectrogramSyncEnabled: (isEnabled) =>
+        set(
+            updateSlice(StoreSlices.ANCHOR_VALIDATION_SECTION, {
+                isSpectrogramSyncEnabled: isEnabled
+            })
+        ),
+
+    syncedSpectrogramView: null,
+    setSyncedSpectrogramView: (syncedView) =>
+        set(
+            updateSlice(StoreSlices.ANCHOR_VALIDATION_SECTION, {
+                syncedSpectrogramView: syncedView
+            })
         )
 });

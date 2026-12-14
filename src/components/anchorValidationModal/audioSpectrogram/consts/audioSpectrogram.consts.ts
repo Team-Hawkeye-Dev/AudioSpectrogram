@@ -9,6 +9,10 @@ export const DRAG_ZOOM_OUT_FACTOR = 2;
 export const CONTAINER_CENTER_RATIO = 0.5;
 export const MIN_ZOOM_SELECTION_PX = 50;
 export const CLICK_MAX_DRAG_PX = 2;
+export const SYNC_TOLERANCE_PX = 1;
+
+export const MIN_MEASURE_WIDTH_PX = 5;
+export const MIN_MEASURE_HEIGHT_PX = 5;
 
 export const MAX_ZOOM_VISIBLE_SECONDS = 5;
 export const MAX_ZOOM_CANVAS_PX = 60000;
@@ -34,14 +38,19 @@ export const SpectrogramType = {
     BOTTOM: 'bottom'
 } as const;
 
-export const INITIAL_PLAYBACK_POSITION: PlaybackPosition = { currentTime: 0, progressLinePx: 0, recordingStartPx: 0 };
-
 export type SpectrogramType = (typeof SpectrogramType)[keyof typeof SpectrogramType];
-
-export const DEFAULT_TIME_SHIFT = 0;
 
 export const PICKING_LABEL_LINE_SEPARATOR = '\n';
 export const PICKING_LABEL_FIELD_SEPARATOR = '\t';
+
+export const SPECTROGRAM_TITLE: Record<SpectrogramType, string> = {
+    [SpectrogramType.TOP]: 'Top',
+    [SpectrogramType.BOTTOM]: 'Bottom'
+};
+
+export const INITIAL_PLAYBACK_POSITION: PlaybackPosition = { currentTime: 0, progressLinePx: 0, recordingStartPx: 0 };
+
+export const DEFAULT_TIME_SHIFT = 0;
 
 const DEFAULT_SPECTROGRAM_WINDOW: SpectrogramWindow = {
     currentStartTime: 0,

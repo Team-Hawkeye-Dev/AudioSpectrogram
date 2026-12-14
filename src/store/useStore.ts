@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
-import { expandSectionSlice, type AnchorValidationSlice } from './slices/anchorValidationSectionSlice';
+import { anchorValidationSectionSlice, type AnchorValidationSlice } from './slices/anchorValidationSectionSlice';
 import { mergeSlices } from './storeSlices';
 
 export type MassiviAppState = {
@@ -17,7 +17,7 @@ export const useMassiviAppStore = create<MassiviAppState>()(
     devtools(
         persist(
             (...args) => ({
-                anchorValidationSection: expandSectionSlice(...args)
+                anchorValidationSection: anchorValidationSectionSlice(...args)
             }),
             {
                 name: 'massivi-store',
