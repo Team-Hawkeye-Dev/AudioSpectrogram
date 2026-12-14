@@ -18,7 +18,7 @@ import { useLabelRegions } from './useLabelRegions';
 import type { PlaybackPosition } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 import { useMassiviAppStore } from '../../../../store/useStore';
 
-export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequencyHz: number, spectrogramPlotType: SpectrogramType, pickingLabelData: string | undefined, timelineStartMs: number | undefined, timeShift: number): AudioSpectrogramViewerProps => {
+export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequencyHz: number, spectrogramPlotType: SpectrogramType, pickingLabelData: string | undefined, timelineStartMs: number | undefined, leadInSeconds: number): AudioSpectrogramViewerProps => {
   const theme = useTheme();
   const spectrogramContainerRef = useRef<HTMLDivElement | null>(null);
   const waveSurferInstanceRef = useRef<WaveSurfer | null>(null);
@@ -101,7 +101,7 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
       plugins,
     });
 
-    onSpectrogramPlayback(waveSurfer, setIsPlaying, setPlaybackPosition, timeShift);
+    onSpectrogramPlayback(waveSurfer, setIsPlaying, setPlaybackPosition, leadInSeconds);
 
     const cleanupSpectrogram = onSpectrogramReady(
       waveSurferInstanceRef,
@@ -117,7 +117,7 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
       setIsPlaying(false)
       setPlaybackPosition(INITIAL_PLAYBACK_POSITION)
     }
-  }, [audioUrl, maxFrequencyHz, theme, spectrogramPlotType, timelineStartMs, timeShift, setAudioDuration, setSpectrogramWindow, fitViewToShortAudio]);
+  }, [audioUrl, maxFrequencyHz, theme, spectrogramPlotType, timelineStartMs, leadInSeconds, setAudioDuration, setSpectrogramWindow, fitViewToShortAudio]);
 
   const detections = useLabelRegions({
     spectrogramContainerRef,
@@ -125,7 +125,7 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
     regionsPluginRef,
     audioUrl,
     pickingLabelData,
-    timeShift,
+    leadInSeconds: leadInSeconds,
     isReadyAudio,
   });
 
@@ -134,8 +134,8 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
     if (!waveSurfer) return;
 
     const currentTime = waveSurfer.getCurrentTime();
-    const isOutsideRecording = currentTime < timeShift || currentTime >= waveSurfer.getDuration();
-    void (isOutsideRecording ? waveSurfer.play(timeShift) : waveSurfer.playPause());
+    const isOutsideRecording = currentTime < leadInSeconds || currentTime >= waveSurfer.getDuration();
+    void (isOutsideRecording ? waveSurfer.play(leadInSeconds) : waveSurfer.playPause());
   };
 
   return {
@@ -148,8 +148,8 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
     togglePlay,
     playbackPosition,
     detections,
-    timeline: createTimelineControls(waveSurferInstanceRef, timelineStartMs, timeShift),
+    timeline: createTimelineControls(waveSurferInstanceRef, timelineStartMs, leadInSeconds),
     applyZoomView,
-    timeShift,
+    leadInSeconds,
   };
 };

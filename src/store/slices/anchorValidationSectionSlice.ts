@@ -3,6 +3,7 @@ import {
     DEFAULT_SPECTROGRAM_AUDIO_DURATION,
     DEFAULT_SPECTROGRAM_AUDIO_GUID,
     DEFAULT_SPECTROGRAM_WINDOWS,
+    MAX_MOCK_TIME_SHIFT_SECONDS,
     type SpectrogramType,
 } from '../../components/anchorValidationModal/audioSpectrogram/consts/audioSpectrogram.consts';
 import type { MeasureArea } from '../../core/components/spectrogram/audioSpectrogramViewer/types';
@@ -42,7 +43,12 @@ export type AnchorValidationSlice = {
     setIsSpectrogramSyncEnabled: (isEnabled: boolean) => void;
     syncedSpectrogramView: SyncedSpectrogramView | null;
     setSyncedSpectrogramView: (syncedView: SyncedSpectrogramView | null) => void;
+    spectrogramTimeShiftSeconds: number;
+    setSpectrogramTimeShiftSeconds: (timeShiftSeconds: number) => void;
 };
+
+// Mock until the real time shift comes
+const getMockTimeShiftSeconds = () => Math.random() * MAX_MOCK_TIME_SHIFT_SECONDS;
 
 export const anchorValidationSectionSlice: StateCreator<MassiviAppState, [], [], AnchorValidationSlice> = (set) => ({
     isAnchorValidationModalOpen: false,
@@ -119,6 +125,14 @@ export const anchorValidationSectionSlice: StateCreator<MassiviAppState, [], [],
         set(
             updateSlice(StoreSlices.ANCHOR_VALIDATION_SECTION, {
                 syncedSpectrogramView: syncedView
+            })
+        ),
+
+    spectrogramTimeShiftSeconds: getMockTimeShiftSeconds(),
+    setSpectrogramTimeShiftSeconds: (timeShiftSeconds) =>
+        set(
+            updateSlice(StoreSlices.ANCHOR_VALIDATION_SECTION, {
+                spectrogramTimeShiftSeconds: timeShiftSeconds
             })
         )
 });

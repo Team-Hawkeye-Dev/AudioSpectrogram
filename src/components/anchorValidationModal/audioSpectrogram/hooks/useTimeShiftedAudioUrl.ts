@@ -6,12 +6,12 @@ export const useTimeShiftedAudioUrl = (
   spectrogramType: SpectrogramType,
   audioGuid: string | null,
   audioUrl: string | undefined,
-  timeShift: number | undefined,
+  leadInSeconds: number | undefined,
 ): string | undefined => {
   const { data } = useQuery({
-    queryKey: ['timeShiftedAudioUrl', spectrogramType, audioGuid, timeShift],
-    queryFn: audioUrl && timeShift !== undefined
-      ? () => (timeShift > 0 ? padAudioStart(audioUrl, timeShift) : audioUrl)
+    queryKey: ['timeShiftedAudioUrl', spectrogramType, audioGuid, leadInSeconds],
+    queryFn: audioUrl && leadInSeconds !== undefined
+      ? () => (leadInSeconds > 0 ? padAudioStart(audioUrl, leadInSeconds) : audioUrl)
       : skipToken,
     staleTime: Infinity,
   });

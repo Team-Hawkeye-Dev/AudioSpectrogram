@@ -8,20 +8,23 @@ import { useSpectrogramSync } from "../../hooks/useSpectrogramSync"
 import type { AudioSpectrogramSource } from "../../types/audioSpectrogram.types"
 import { AudioSpectrogramViewer } from "../../../../../core/components/spectrogram/audioSpectrogramViewer/AudioSpectrogramViewer"
 import { MS_PER_SECOND } from "../../../../../core/components/spectrogram/audioSpectrogramViewer/consts"
+import { shiftRecordingStartTimeMs } from "../../utils/timeShift"
 
 export const AudioSpectrogramSourcePlot = ({
     audioGuid,
     spectrogramType,
     maxHz,
     stepHz,
-    earliestStartTimeMs
+    earliestStartTimeMs,
+    timeShiftSeconds,
 }: AudioSpectrogramSource) => {
     const { audioUrl, pickingLabelData, recordingStartTimeMs } = useAudioSpectrogramUrl(audioGuid, spectrogramType)
-    const timeShift = recordingStartTimeMs !== undefined && earliestStartTimeMs !== undefined
-        ? (recordingStartTimeMs - earliestStartTimeMs) / MS_PER_SECOND
+    const correctedRecordingStartMs = shiftRecordingStartTimeMs(recordingStartTimeMs, timeShiftSeconds)
+    const leadInSeconds = correctedRecordingStartMs !== undefined && earliestStartTimeMs !== undefined
+        ? (correctedRecordingStartMs - earliestStartTimeMs) / MS_PER_SECOND
         : undefined
-    const timeShiftedAudioUrl = useTimeShiftedAudioUrl(spectrogramType, audioGuid, audioUrl, timeShift)
-    const viewer = useAudioSpectrogramViewer(timeShiftedAudioUrl, maxHz, spectrogramType, pickingLabelData, earliestStartTimeMs, timeShift ?? DEFAULT_TIME_SHIFT)
+    const paddedAudioUrl = useTimeShiftedAudioUrl(spectrogramType, audioGuid, audioUrl, leadInSeconds)
+    const viewer = useAudioSpectrogramViewer(paddedAudioUrl, maxHz, spectrogramType, pickingLabelData, earliestStartTimeMs, leadInSeconds ?? DEFAULT_TIME_SHIFT)
     const zoom = useZoomSelection(viewer)
     const measure = useMeasureSelection({ ...viewer, maxFrequencyHz: maxHz })
     const sync = useSpectrogramSync({ ...viewer, resetZoom: zoom.resetZoom })
@@ -29,7 +32,7 @@ export const AudioSpectrogramSourcePlot = ({
 
     return (
         <>
-            {audioUrl && audioGuid && timeline && (<AudioSpectrogramViewer
+            {audioGuid && timeline && (<AudioSpectrogramViewer
             title={SPECTROGRAM_TITLE[spectrogramType]}
             maxHz={maxHz}
             stepHz={stepHz}

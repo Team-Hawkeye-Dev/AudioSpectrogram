@@ -52,6 +52,9 @@ export const INITIAL_PLAYBACK_POSITION: PlaybackPosition = { currentTime: 0, pro
 
 export const DEFAULT_TIME_SHIFT = 0;
 
+//not real, the time shift there recived in the report
+export const MAX_MOCK_TIME_SHIFT_SECONDS = 5;
+
 const DEFAULT_SPECTROGRAM_WINDOW: SpectrogramWindow = {
     currentStartTime: 0,
     currentEndTime: VISIBLE_WINDOW_SECONDS

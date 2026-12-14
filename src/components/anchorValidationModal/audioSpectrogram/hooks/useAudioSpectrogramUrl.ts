@@ -10,7 +10,6 @@ export type AudioSpectrogramUrlStatus = {
   pickingLabelData: string | undefined;
   recordingStartTimeMs: number | undefined;
   isFetching: boolean,
-  isLoading: boolean,
   error: Error | null
 }
 
@@ -23,7 +22,7 @@ export const useAudioSpectrogramUrl = (
   audioGuid: string | null,
   spectrogramType: SpectrogramType,
 ): AudioSpectrogramUrlStatus => {
-  const { data, isFetching, isLoading, error } = useQuery({
+  const { data, isFetching, error } = useQuery({
     queryKey: ['audioSpectrogramUrl', spectrogramType, audioGuid],
     queryFn: async (): Promise<AudioSPectrogramUrlData | undefined> => {
       if (!audioGuid) return undefined;
@@ -44,7 +43,6 @@ export const useAudioSpectrogramUrl = (
     pickingLabelData: data?.pickingLabelData,
     recordingStartTimeMs: data?.recordingStartTimeMs,
     isFetching,
-    isLoading,
     error,
   };
 };

@@ -6,14 +6,14 @@ import type { AudioSpectrogramTimelineControls } from '../../../../core/componen
 export const createTimelineControls = (
   waveSurferInstanceRef: RefObject<WaveSurfer | null>,
   timelineStartMs: number | undefined,
-  timeShift: number,
+  leadInSeconds: number,
 ): AudioSpectrogramTimelineControls | undefined => {
   if (timelineStartMs === undefined) return undefined;
 
-  const isRecordingStartOutOfView = timeShift > VISIBLE_WINDOW_SECONDS;
+  const isRecordingStartOutOfView = leadInSeconds > VISIBLE_WINDOW_SECONDS;
   return {
     timelineStartMs,
-    recordingStartOffsetSeconds: timeShift,
-    goToRecordingStart: isRecordingStartOutOfView ? () => waveSurferInstanceRef.current?.setTime(timeShift) : undefined,
+    recordingStartOffsetSeconds: leadInSeconds,
+    goToRecordingStart: isRecordingStartOutOfView ? () => waveSurferInstanceRef.current?.setTime(leadInSeconds) : undefined,
   };
 };
