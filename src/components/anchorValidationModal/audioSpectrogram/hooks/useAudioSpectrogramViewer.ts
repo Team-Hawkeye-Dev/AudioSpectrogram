@@ -14,6 +14,7 @@ import { createWaveSurferPlugins, DEFAULT_WAVESURFER_OPTIONS } from '../consts/a
 import type { AudioSpectrogramViewerProps, InitialView } from '../types/audioSpectrogram.types';
 import { onSpectrogramPlayback, onSpectrogramReady, rerenderSpectrogramAtZoom } from '../utils/spectrogramActions';
 import { createTimelineControls } from '../utils/createTimelineControls';
+import { loadAudioWithLeadIn } from '../utils/loadAudioWithLeadIn';
 import { useLabelRegions } from './useLabelRegions';
 import type { PlaybackPosition } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 import { useMassiviAppStore } from '../../../../store/useStore';
@@ -96,7 +97,6 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
     const waveSurfer = WaveSurfer.create({
       ...DEFAULT_WAVESURFER_OPTIONS,
       container: spectrogramContainer,
-      url: audioUrl,
       minPxPerSec: defaultView.minPxPerSec,
       plugins,
     });
@@ -110,7 +110,12 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
       setIsReadyAudio,
       fitViewToShortAudio
     )
+
+    const audioLoading = new AbortController()
+    loadAudioWithLeadIn(waveSurfer, audioUrl, leadInSeconds, audioLoading.signal)
+
     return () => {
+      audioLoading.abort()
       cleanupSpectrogram()
       spectrogramPluginRef.current = null
       regionsPluginRef.current = null
@@ -125,7 +130,7 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
     regionsPluginRef,
     audioUrl,
     pickingLabelData,
-    leadInSeconds: leadInSeconds,
+    leadInSeconds,
     isReadyAudio,
   });
 
@@ -134,8 +139,11 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
     if (!waveSurfer) return;
 
     const currentTime = waveSurfer.getCurrentTime();
-    const isOutsideRecording = currentTime < leadInSeconds || currentTime >= waveSurfer.getDuration();
-    void (isOutsideRecording ? waveSurfer.play(leadInSeconds) : waveSurfer.playPause());
+    const isBeforeRecording = currentTime < leadInSeconds;
+    const isAtEnd = currentTime >= waveSurfer.getDuration();
+
+    if (isBeforeRecording || isAtEnd) waveSurfer.play(leadInSeconds);
+    else waveSurfer.playPause();
   };
 
   return {

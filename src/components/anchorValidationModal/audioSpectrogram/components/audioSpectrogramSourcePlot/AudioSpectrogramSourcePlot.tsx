@@ -1,6 +1,5 @@
 import { useAudioSpectrogramUrl } from "../../hooks/useAudioSpectrogramUrl"
 import { useAudioSpectrogramViewer } from "../../hooks/useAudioSpectrogramViewer"
-import { useTimeShiftedAudioUrl } from "../../hooks/useTimeShiftedAudioUrl"
 import { useZoomSelection } from "../../hooks/useZoomSelection"
 import { useMeasureSelection } from "../../hooks/useMeasureSelection"
 import { DEFAULT_TIME_SHIFT, SPECTROGRAM_TITLE } from "../../consts/audioSpectrogram.consts"
@@ -23,8 +22,7 @@ export const AudioSpectrogramSourcePlot = ({
     const leadInSeconds = correctedRecordingStartMs !== undefined && earliestStartTimeMs !== undefined
         ? (correctedRecordingStartMs - earliestStartTimeMs) / MS_PER_SECOND
         : undefined
-    const paddedAudioUrl = useTimeShiftedAudioUrl(spectrogramType, audioGuid, audioUrl, leadInSeconds)
-    const viewer = useAudioSpectrogramViewer(paddedAudioUrl, maxHz, spectrogramType, pickingLabelData, earliestStartTimeMs, leadInSeconds ?? DEFAULT_TIME_SHIFT)
+    const viewer = useAudioSpectrogramViewer(audioUrl, maxHz, spectrogramType, pickingLabelData, earliestStartTimeMs, leadInSeconds ?? DEFAULT_TIME_SHIFT)
     const zoom = useZoomSelection(viewer)
     const measure = useMeasureSelection({ ...viewer, maxFrequencyHz: maxHz })
     const sync = useSpectrogramSync({ ...viewer, resetZoom: zoom.resetZoom })
