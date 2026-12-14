@@ -82,6 +82,9 @@ export const onSpectrogramPlayback = (
   setWaveSurferPlayCallback(waveSurfer, () => setIsPlaying(true))
   waveSurfer.on('pause', () => setIsPlaying(false))
   waveSurfer.on('finish', () => setIsPlaying(false))
+  waveSurfer.on('ready', () => {
+    if (timeShift > 0) waveSurfer.setTime(timeShift)
+  })
   waveSurfer.on('ready', updatePlaybackPosition)
   waveSurfer.on('timeupdate', updatePlaybackPosition)
   waveSurfer.on('scroll', updatePlaybackPosition)

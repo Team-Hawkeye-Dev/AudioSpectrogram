@@ -11,6 +11,7 @@ export const useZoomSelection = ({
   spectrogramPlotType,
   isReadyAudio,
   applyZoomView,
+  timeShift,
 }: ZoomSelectionProps) => {
   const spectrogramContainer = spectrogramContainerRef.current;
   const initialView = initialViewRef.current;
@@ -46,7 +47,8 @@ export const useZoomSelection = ({
 
   const resetZoom = useCallback(() => {
     applyZoomView({minPxPerSec: minZoom, scrollTime: 0})
-  }, [minZoom, applyZoomView]);
+    waveSurferInstanceRef.current?.setTime(timeShift)
+  }, [applyZoomView, minZoom, timeShift, waveSurferInstanceRef]);
 
   return {
     selection,

@@ -24,7 +24,7 @@ export const SpectrogramControlsRow = ({ zoom, playback, detections, isReadyAudi
             size="small"
             startIcon={<ZoomOutMapIcon fontSize="small" />}
         >
-            Reset zoom
+            Reset
         </ResetZoomButton>
         <DetectionsNavigator detections={detections} isReadyAudio={isReadyAudio} />
     </SpectrogramControlsArea>

@@ -26,13 +26,11 @@ export const WavePlotView = ({
   const { selection, onDragStart, onDragMove, onDragEnd } = zoom;
   const zoomSelection = selection ? getZoomSelection(selection) : null;
   const { playbackPosition } = playback;
-  const isProgressInGap = playbackPosition.currentTime < recordingStartOffsetSeconds;
 
   return (
     <WavePlotContainer>
       <WavePlotWrapper
         ref={spectrogramContainerRef}
-        hideProgressLine={isProgressInGap}
         onPointerDown={onDragStart}
         onPointerMove={onDragMove}
         onPointerUp={onDragEnd}
@@ -52,7 +50,7 @@ export const WavePlotView = ({
             }}
           />
         )}
-        {!isProgressInGap && (
+        {(
           <ProgressTimeTooltip style={{ left: playbackPosition.progressLinePx }}>
             {formatClockTime(timelineStartMs, playbackPosition.currentTime)}
           </ProgressTimeTooltip>

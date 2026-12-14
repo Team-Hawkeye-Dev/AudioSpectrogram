@@ -150,5 +150,6 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
     detections,
     timeline: createTimelineControls(waveSurferInstanceRef, timelineStartMs, timeShift),
     applyZoomView,
+    timeShift,
   };
 };
