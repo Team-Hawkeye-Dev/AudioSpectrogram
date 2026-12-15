@@ -25,13 +25,8 @@ export const AudioSpectrogramSourcePlot = ({
     const viewer = useAudioSpectrogramViewer(audioUrl, maxHz, spectrogramType, pickingLabelData, earliestStartTimeMs, leadInSeconds ?? DEFAULT_TIME_SHIFT)
     const zoom = useZoomSelection(viewer)
     const measure = useMeasureSelection({ ...viewer, maxFrequencyHz: maxHz })
-<<<<<<< HEAD
     const sync = useSpectrogramSync({ ...viewer, ...zoom })
-    const { spectrogramContainerRef, isPlaying, detections, isReadyAudio, togglePlay, playbackPosition } = viewer 
-=======
-    const sync = useSpectrogramSync({ ...viewer, resetZoom: zoom.resetZoom })
     const { spectrogramContainerRef, isPlaying, detections, timeline, isReadyAudio, togglePlay, playbackPosition } = viewer
->>>>>>> b6205bb2948affce4f7d2f2ed6c08689fb68f5b5
 
     return (
         <>

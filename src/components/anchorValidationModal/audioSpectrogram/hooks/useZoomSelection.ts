@@ -105,7 +105,7 @@ export const useZoomSelection = ({
     applyZoomView({minPxPerSec: minXAxisZoom, scrollTime: 0})
     zoomYAxisTo(fullFrequencyView)
     waveSurferInstanceRef.current?.setTime(leadInSeconds)
-  }, [minXAxisZoom, applyZoomView, zoomYAxisTo, fullFrequencyView]);
+  }, [minXAxisZoom, applyZoomView, zoomYAxisTo, fullFrequencyView, leadInSeconds, waveSurferInstanceRef]);
 
   return {
     selection,
