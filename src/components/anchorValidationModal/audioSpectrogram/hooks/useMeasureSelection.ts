@@ -5,7 +5,7 @@ import type { SpectrogramInteractionContext } from '../types/audioSpectrogram.ty
 import type { AudioSpectrogramMeasureControls, MeasureArea, MeasureBox } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 import { useMassiviAppStore } from '../../../../store/useStore';
 import { useSnackbar } from 'notistack';
-import { getMeasureBox, getMeasurePointFromPx, isMeasureAreaTooSmall, isSameMeasurePoint, normalizeMeasureArea, type MeasureAreaScale, type MeasurePoint } from '../../../../core/components/spectrogram/audioSpectrogramViewer/components/measureSelection/MeasureSelection';
+import { getMeasureBox, getMeasurePointFromPx, getPointerPx, isMeasureAreaTooSmall, isSameMeasurePoint, normalizeMeasureArea, type MeasureAreaScale, type MeasurePoint } from '../../../../core/components/spectrogram/audioSpectrogramViewer/components/measureSelection/MeasureSelection';
 
 interface UseMeasureSelectionProps extends SpectrogramInteractionContext {
   maxFrequencyHz: number;
@@ -69,10 +69,10 @@ export const useMeasureSelection = ({
     if (!waveSurfer) return null;
 
     const plot = event.currentTarget;
-    const plotRect = plot.getBoundingClientRect();
     const spectrogramHeightPx = getSpectrogramHeightPx(plot);
-    const pointerXPx = Math.min(Math.max(event.clientX - plotRect.left, 0), plot.clientWidth);
-    const pointerYPx = Math.min(Math.max(event.clientY - plotRect.top, 0), spectrogramHeightPx);
+    const { xPx, yPx } = getPointerPx(event);
+    const pointerXPx = Math.min(Math.max(xPx, 0), plot.clientWidth);
+    const pointerYPx = Math.min(Math.max(yPx, 0), spectrogramHeightPx);
   
     return getMeasurePointFromPx(
       waveSurfer.getScroll() + pointerXPx,

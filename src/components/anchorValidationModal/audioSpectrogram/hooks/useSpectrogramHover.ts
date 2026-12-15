@@ -6,7 +6,7 @@ import type {
   HoverPoint,
 } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 import { HOVER_TOOLTIP_OFFSET_PX } from '../../../../core/components/spectrogram/audioSpectrogramViewer/consts';
-import { getMeasurePointFromPx, type MeasureAreaScale } from '../../../../core/components/spectrogram/audioSpectrogramViewer/components/measureSelection/MeasureSelection';
+import { getMeasurePointFromPx, getPointerPx, type MeasureAreaScale } from '../../../../core/components/spectrogram/audioSpectrogramViewer/components/measureSelection/MeasureSelection';
 
 interface UseSpectrogramHoverProps extends SpectrogramInteractionContext {
   maxFrequencyHz: number;
@@ -32,12 +32,10 @@ export const useSpectrogramHover = ({
     if (!isReadyAudio || !waveSurfer) return;
 
     const plot = event.currentTarget;
-    const plotRect = plot.getBoundingClientRect();
     const plotWidthPx = plot.clientWidth;
     const spectrogramHeightPx = getSpectrogramHeightPx(plot);
 
-    const pointerXPx = event.clientX - plotRect.left;
-    const pointerYPx = event.clientY - plotRect.top;
+    const { xPx: pointerXPx, yPx: pointerYPx } = getPointerPx(event);
     const isOutsideSpectrogram = pointerXPx < 0 || pointerXPx > plotWidthPx || pointerYPx < 0 || pointerYPx > spectrogramHeightPx;
 
     const scrolledXPx = waveSurfer.getScroll() + pointerXPx;

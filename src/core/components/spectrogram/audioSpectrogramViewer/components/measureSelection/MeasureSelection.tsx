@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { Instance as PopperInstance } from "@popperjs/core";
 import type { MeasureArea, MeasureBox } from "../../types";
 import { MeasureStats } from "../measureStats/MeasureStats";
@@ -10,6 +10,11 @@ export interface MeasurePoint {
   frequencyHz: number;
 }
 
+export interface PointerPx {
+  xPx: number;
+  yPx: number;
+}
+
 export interface MeasureAreaScale {
   pxPerSecond: number;
   pxPerHz: number;
@@ -19,6 +24,14 @@ interface MeasureBoxInput extends MeasureAreaScale {
   scrollPx: number;
   maxFrequencyHz: number;
 }
+export const getPointerPx = (event: PointerEvent<HTMLElement>): PointerPx => {
+  const plotRect = event.currentTarget.getBoundingClientRect();
+  return {
+    xPx: event.clientX - plotRect.left,
+    yPx: event.clientY - plotRect.top,
+  };
+};
+
 export const getMeasurePointFromPx = (
   scrolledPx: number,
   heightFromBottomPx: number,
