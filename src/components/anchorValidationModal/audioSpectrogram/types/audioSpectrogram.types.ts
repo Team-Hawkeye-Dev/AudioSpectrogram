@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import type WaveSurfer from 'wavesurfer.js';
 import type RegionsPlugin from 'wavesurfer.js/dist/plugins/regions.js';
 import type { SpectrogramType } from '../consts/audioSpectrogram.consts';
-import type { AudioSpectrogramDetectionControls, PlaybackPosition } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
+import type { AudioSpectrogramDetectionControls, AudioSpectrogramTimelineControls, PlaybackPosition } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 
 export interface InitialView {
   minPxPerSec: number;
@@ -13,7 +13,9 @@ export interface AudioSpectrogramSource {
   audioGuid: string | null;
   spectrogramType: SpectrogramType;
   maxHz: number;
-  stepHz: number
+  stepHz: number;
+  earliestStartTimeMs: number | undefined;
+  timeShiftSeconds: number;
 }
 
 export interface SoundLabel {
@@ -31,6 +33,7 @@ export interface SpectrogramInteractionContext {
 export interface ZoomSelectionProps extends SpectrogramInteractionContext {
   initialViewRef: RefObject<InitialView | null>;
   applyZoomView: (view: InitialView) => void;
+  leadInSeconds: number;
 }
 
 export interface AudioSpectrogramViewerProps extends ZoomSelectionProps {
@@ -38,6 +41,7 @@ export interface AudioSpectrogramViewerProps extends ZoomSelectionProps {
   togglePlay: () => void;
   playbackPosition: PlaybackPosition;
   detections: AudioSpectrogramDetectionControls;
+  timeline: AudioSpectrogramTimelineControls | undefined;
 }
 
 export interface UseLabelRegionsProps {
@@ -45,10 +49,12 @@ export interface UseLabelRegionsProps {
   waveSurferInstanceRef: RefObject<WaveSurfer | null>;
   regionsPluginRef: RefObject<RegionsPlugin | null>;
   pickingLabelData: string | undefined;
+  leadInSeconds: number;
   isReadyAudio: boolean;
 }
 
 export interface AudioSPectrogramUrlData {
   audioUrl: string | undefined;
   pickingLabelData: string | undefined;
+  recordingStartTimeMs: number;
 }

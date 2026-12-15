@@ -12,6 +12,7 @@ export const useLabelRegions = ({
   waveSurferInstanceRef,
   regionsPluginRef,
   pickingLabelData,
+  leadInSeconds,
   isReadyAudio,
 }: UseLabelRegionsProps): AudioSpectrogramDetectionControls => {
   const theme = useTheme();
@@ -40,8 +41,8 @@ export const useLabelRegions = ({
       .sort((firstLabel, secondLabel) => firstLabel.startTime - secondLabel.startTime)
       .map(({ startTime, endTime }) =>
         regionsPlugin.addRegion({
-          start: startTime,
-          end: endTime,
+          start: leadInSeconds + startTime,
+          end: leadInSeconds + endTime,
           color: alpha(theme.palette.success.main, 0.3),
           drag: false,
           resize: false,
@@ -76,7 +77,7 @@ export const useLabelRegions = ({
       labelsRef.current = [];
       setCurrentDetectionIndex(-1);
     };
-  }, [isReadyAudio, pickingLabelData, theme, clearPlayingDetection, waveSurferInstanceRef, regionsPluginRef]);
+  }, [isReadyAudio, pickingLabelData, leadInSeconds, theme, clearPlayingDetection, waveSurferInstanceRef, regionsPluginRef]);
 
   const playLabel = (label: Region) => {
     const waveSurfer = waveSurferInstanceRef.current;
