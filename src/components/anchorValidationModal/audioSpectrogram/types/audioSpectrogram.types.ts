@@ -43,6 +43,10 @@ export interface ZoomSelectionProps extends SpectrogramInteractionContext {
   leadInSeconds: number;
 }
 
+export interface ZoomSelectionPropsWithSync extends ZoomSelectionProps {
+  maxSyncedFrequencyHz: number;
+}
+
 export interface AudioSpectrogramViewerProps extends ZoomSelectionProps {
   isPlaying: boolean;
   togglePlay: () => void;

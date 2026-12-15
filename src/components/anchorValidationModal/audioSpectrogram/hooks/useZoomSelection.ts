@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSnackbar } from 'notistack';
-import type { ZoomSelectionProps } from '../types/audioSpectrogram.types';
+import type { ZoomSelectionProps, ZoomSelectionPropsWithSync } from '../types/audioSpectrogram.types';
 import { useDragSelection } from './useDragSelection';
 import { useWheelScroll } from './useWheelScroll';
 import { CONTAINER_CENTER_RATIO, FREQUENCY_MIN_HZ, FULL_PERCENT, MAX_ZOOM_VISIBLE_HZ } from '../consts/audioSpectrogram.consts';
 import type { FrequencyView } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 import { useMassiviAppStore } from '../../../../store/useStore';
 import { getSharedYAxisView } from '../utils/yAxisView';
+import { formatMeasureFrequency, formatMeasureTime } from '../../../../core/components/spectrogram/audioSpectrogramViewer/utils/formatMeasureValues';
 
 export const useZoomSelection = ({
   spectrogramContainerRef,
@@ -19,7 +20,7 @@ export const useZoomSelection = ({
   applyXZoomView,
   leadInSeconds,
   maxSyncedFrequencyHz,
-}: ZoomSelectionProps & { maxSyncedFrequencyHz: number }) => {
+}: ZoomSelectionPropsWithSync) => {
   const { enqueueSnackbar } = useSnackbar();
   const spectrogramContainer = spectrogramContainerRef.current;
   const initialView = initialViewRef.current;
@@ -73,7 +74,7 @@ export const useZoomSelection = ({
     const nextMaxHz = nextMinHz + nextVisibleSpanHz;
 
     if (isSynced && nextMaxHz > maxSyncedFrequencyHz) {
-      enqueueSnackbar({ variant: 'warning', message: 'Turn off sync to zoom into this frequency range', preventDuplicate: true });
+      enqueueSnackbar({ variant: 'warning', message: `selection abovd ${formatMeasureFrequency(maxSyncedFrequencyHz)} - Turn off sync to zoom into this frequency range`});
       return;
     }
     applySyncedYAxisView({ minHz: nextMinHz, maxHz: nextMaxHz });
