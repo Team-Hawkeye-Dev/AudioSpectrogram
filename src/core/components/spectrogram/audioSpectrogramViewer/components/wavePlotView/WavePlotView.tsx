@@ -51,11 +51,11 @@ export const WavePlotView = ({
 
   const hasCommittedMeasure = !!measureArea && !isMeasuring;
 
-  const hoverTooltipPosition = hoverPoint && {
+  const hoverTooltipPosition = {
     left: hoverPoint.xPx + HOVER_TOOLTIP_OFFSET_PX,
     top: hoverPoint.yPx + HOVER_TOOLTIP_OFFSET_PX,
   };
-  const hoverTooltipText = hoverPoint &&
+  const hoverTooltipText =
     `F: ${formatMeasureFrequency(hoverPoint.frequencyHz)}, T: ${formatClockTime(timelineStartMs, hoverPoint.timeSeconds)}`;
 
   const clearMeasureButton = (
