@@ -6,12 +6,8 @@ import type {
   AudioSpectrogramTimelineControls,
   AudioSpectrogramZoomControls,
 } from "../../types";
-<<<<<<< HEAD
-import { timeFormat } from "../../utils/formatPlaybackTime";
-import { formatMeasureFrequency } from "../../utils/formatMeasureValues";
-=======
 import { formatClockTime } from "../../utils/formatPlaybackTime";
->>>>>>> 4b1cce94b83525e191613d88489347a6f53b53c0
+import { formatMeasureFrequency } from "../../utils/formatMeasureValues";
 import { getZoomSelection } from "../../utils/selectionHighlight";
 import { MeasureSelection } from "../measureSelection/MeasureSelection";
 import { RecordingGapOverlay } from "../recordingGapOverlay/RecordingGapOverlay";
@@ -60,7 +56,7 @@ export const WavePlotView = ({
     top: hoverPoint.yPx + HOVER_TOOLTIP_OFFSET_PX,
   };
   const hoverTooltipText = hoverPoint &&
-    `F: ${formatMeasureFrequency(hoverPoint.frequencyHz)}, T: ${timeFormat(hoverPoint.timeSeconds)}`;
+    `F: ${formatMeasureFrequency(hoverPoint.frequencyHz)}, T: ${formatClockTime(timelineStartMs, hoverPoint.timeSeconds)}`;
 
   const clearMeasureButton = (
     <ClearMeasureButton>
