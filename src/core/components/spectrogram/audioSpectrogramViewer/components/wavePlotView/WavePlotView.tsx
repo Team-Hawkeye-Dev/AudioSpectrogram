@@ -3,12 +3,18 @@ import type {
   AudioSpectrogramMeasureControls,
   AudioSpectrogramHoverControls,
   AudioSpectrogramPlaybackControls,
+  AudioSpectrogramTimelineControls,
   AudioSpectrogramZoomControls,
 } from "../../types";
+<<<<<<< HEAD
 import { timeFormat } from "../../utils/formatPlaybackTime";
 import { formatMeasureFrequency } from "../../utils/formatMeasureValues";
+=======
+import { formatClockTime } from "../../utils/formatPlaybackTime";
+>>>>>>> 4b1cce94b83525e191613d88489347a6f53b53c0
 import { getZoomSelection } from "../../utils/selectionHighlight";
 import { MeasureSelection } from "../measureSelection/MeasureSelection";
+import { RecordingGapOverlay } from "../recordingGapOverlay/RecordingGapOverlay";
 import {
   ClearMeasureButton,
   ClearMeasureOverlay,
@@ -28,6 +34,7 @@ interface WavePlotViewProps {
   measure: AudioSpectrogramMeasureControls;
   hover: AudioSpectrogramHoverControls;
   playback: AudioSpectrogramPlaybackControls;
+  timeline: AudioSpectrogramTimelineControls;
   isReadyAudio: boolean;
 }
 
@@ -37,6 +44,7 @@ export const WavePlotView = ({
   measure,
   hover,
   playback,
+  timeline: { timelineStartMs, recordingStartOffsetSeconds, goToRecordingStart },
   isReadyAudio,
 }: WavePlotViewProps) => {
   const { selection, onDragStart, onDragMove, onDragEnd } = zoom;
@@ -87,6 +95,13 @@ export const WavePlotView = ({
           if (event.ctrlKey) event.preventDefault()
         }}
       >
+        {playbackPosition.recordingStartPx > 0 && (
+          <RecordingGapOverlay
+            gapWidthPx={playbackPosition.recordingStartPx}
+            recordingStartClockTime={formatClockTime(timelineStartMs, recordingStartOffsetSeconds)}
+            onGoToRecording={goToRecordingStart}
+          />
+        )}
         {isReadyAudio && (
           <ClearMeasureOverlay onPointerDown={(event) => event.stopPropagation()}>
             {hasCommittedMeasure ? (
@@ -99,19 +114,12 @@ export const WavePlotView = ({
 
           </ClearMeasureOverlay>
         )}
-        {zoomSelection && (
-          <ZoomSelectionHighlight
-            style={{
-              left: zoomSelection.startSelection,
-              width: zoomSelection.selectionWidth,
-            }}
-          />
-        )}
+        {zoomSelection && <ZoomSelectionHighlight style={zoomSelection} />}
         {measureArea && measureBox && (
           <MeasureSelection measureArea={measureArea} measureBox={measureBox} isMeasuring={isMeasuring} />
         )}
         <ProgressTimeTooltip style={{ transform: `translateX(${playbackPosition.progressLinePx}px)` }}>
-          {timeFormat(playbackPosition.currentTime)}
+          {formatClockTime(timelineStartMs, playbackPosition.currentTime)}
         </ProgressTimeTooltip>
         {hoverTooltipPosition && (
           <HoverTooltip style={hoverTooltipPosition}>{hoverTooltipText}</HoverTooltip>

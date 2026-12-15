@@ -15,6 +15,8 @@ export const MIN_MEASURE_WIDTH_PX = 5;
 export const MIN_MEASURE_HEIGHT_PX = 5;
 
 export const MAX_ZOOM_VISIBLE_SECONDS = 5;
+export const MAX_ZOOM_VISIBLE_HZ = 250;
+export const FULL_PERCENT = 100;
 export const MAX_ZOOM_CANVAS_PX = 60000;
 
 export const TIME_AXIS_INTERVAL_SECONDS = 5;
@@ -48,7 +50,12 @@ export const SPECTROGRAM_TITLE: Record<SpectrogramType, string> = {
     [SpectrogramType.BOTTOM]: 'Bottom'
 };
 
-export const INITIAL_PLAYBACK_POSITION: PlaybackPosition = { currentTime: 0, progressLinePx: 0 };
+export const INITIAL_PLAYBACK_POSITION: PlaybackPosition = { currentTime: 0, progressLinePx: 0, recordingStartPx: 0 };
+
+export const DEFAULT_TIME_SHIFT = 0;
+
+//not real, the time shift there recived in the report
+export const MAX_MOCK_TIME_SHIFT_SECONDS = 5;
 
 const DEFAULT_SPECTROGRAM_WINDOW: SpectrogramWindow = {
     currentStartTime: 0,
