@@ -22,7 +22,6 @@ import {
 } from "./WavePlotView.styles";
 import { Tooltip } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
-import { HOVER_TOOLTIP_OFFSET_PX } from "../../consts";
 
 interface WavePlotViewProps {
   spectrogramContainerRef: RefObject<HTMLDivElement | null>;
@@ -52,8 +51,9 @@ export const WavePlotView = ({
   const hasCommittedMeasure = !!measureArea && !isMeasuring;
 
   const hoverTooltipPosition = {
-    left: hoverPoint.xPx + HOVER_TOOLTIP_OFFSET_PX,
-    top: hoverPoint.yPx + HOVER_TOOLTIP_OFFSET_PX,
+    left: hoverPoint.xPx,
+    top: hoverPoint.yPx,
+    transform: `translate(${hoverPoint.tooltipShiftX}, ${hoverPoint.tooltipShiftY})`,
   };
   const hoverTooltipText =
     `F: ${formatMeasureFrequency(hoverPoint.frequencyHz)}, T: ${formatClockTime(timelineStartMs, hoverPoint.timeSeconds)}`;

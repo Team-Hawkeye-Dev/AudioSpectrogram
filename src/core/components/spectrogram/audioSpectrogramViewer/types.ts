@@ -80,6 +80,8 @@ export interface HoverPoint {
     yPx: number;
     timeSeconds: number;
     frequencyHz: number;
+    tooltipShiftX: string;
+    tooltipShiftY: string;
 }
 
 export interface AudioSpectrogramHoverControls {
