@@ -50,13 +50,6 @@ export const WavePlotView = ({
 
   const hasCommittedMeasure = !!measureArea && !isMeasuring;
 
-  const hoverTooltipPosition = {
-    left: hoverPoint.xPx,
-    top: hoverPoint.yPx,
-    transform: `translate(${hoverPoint.tooltipShiftX}, ${hoverPoint.tooltipShiftY})`,
-  };
-  const hoverTooltipText =
-    `F: ${formatMeasureFrequency(hoverPoint.frequencyHz)}, T: ${formatClockTime(timelineStartMs, hoverPoint.timeSeconds)}`;
 
   const clearMeasureButton = (
     <ClearMeasureButton>
@@ -117,9 +110,17 @@ export const WavePlotView = ({
         <ProgressTimeTooltip style={{ transform: `translateX(${playbackPosition.progressLinePx}px)` }}>
           {formatClockTime(timelineStartMs, playbackPosition.currentTime)}
         </ProgressTimeTooltip>
-        {hoverTooltipPosition && (
-          <HoverTooltip style={hoverTooltipPosition}>{hoverTooltipText}</HoverTooltip>
-        )}
+        {hoverPoint && (
+        <HoverTooltip
+          style={{
+            left: hoverPoint.xPx,
+            top: hoverPoint.yPx,
+            transform: `translate(${hoverPoint.tooltipShiftX}, ${hoverPoint.tooltipShiftY})`,
+          }}
+        >
+          {`F: ${formatMeasureFrequency(hoverPoint.frequencyHz)}, T: ${formatClockTime(timelineStartMs, hoverPoint.timeSeconds)}`}
+        </HoverTooltip>
+      )}
       </WavePlotWrapper>
     </WavePlotContainer>
   );
