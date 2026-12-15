@@ -76,10 +76,7 @@ export interface AudioSpectrogramViewerProps {
     measure: AudioSpectrogramMeasureControls;
     playback: AudioSpectrogramPlaybackControls;
     detections: AudioSpectrogramDetectionControls;
-<<<<<<< HEAD
     sync: AudioSpectrogramSyncControls;
-=======
     timeline: AudioSpectrogramTimelineControls;
->>>>>>> 9f22412d5ae93591bd5781ea71b2158a3ee8aac7
     isReadyAudio: boolean;
 }

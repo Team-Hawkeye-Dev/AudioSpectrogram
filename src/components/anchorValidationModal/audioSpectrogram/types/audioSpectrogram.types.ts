@@ -15,6 +15,7 @@ export interface AudioSpectrogramSource {
   maxHz: number;
   stepHz: number;
   earliestStartTimeMs: number | undefined;
+  timeShiftSeconds: number;
 }
 
 export interface SoundLabel {
@@ -32,6 +33,7 @@ export interface SpectrogramInteractionContext {
 export interface ZoomSelectionProps extends SpectrogramInteractionContext {
   initialViewRef: RefObject<InitialView | null>;
   applyZoomView: (view: InitialView) => void;
+  leadInSeconds: number;
 }
 
 export interface AudioSpectrogramViewerProps extends ZoomSelectionProps {
@@ -48,7 +50,7 @@ export interface UseLabelRegionsProps {
   regionsPluginRef: RefObject<RegionsPlugin | null>;
   audioUrl: string | undefined;
   pickingLabelData: string | undefined;
-  timeShift: number;
+  leadInSeconds: number;
   isReadyAudio: boolean;
 }
 

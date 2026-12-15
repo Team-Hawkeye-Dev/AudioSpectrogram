@@ -1,19 +1,14 @@
 import type { RefObject } from "react";
-<<<<<<< HEAD
 import type {
   AudioSpectrogramMeasureControls,
   AudioSpectrogramPlaybackControls,
+  AudioSpectrogramTimelineControls,
   AudioSpectrogramZoomControls,
 } from "../../types";
-import { formatClockTime, timeFormat } from "../../utils/formatPlaybackTime";
-import { getZoomSelection } from "../../utils/selectionHighlight";
-import { MeasureSelection } from "../measureSelection/MeasureSelection";
-=======
-import type { AudioSpectrogramPlaybackControls, AudioSpectrogramTimelineControls, AudioSpectrogramZoomControls } from "../../types";
 import { formatClockTime } from "../../utils/formatPlaybackTime";
 import { getZoomSelection } from "../../utils/selectionHighlight";
+import { MeasureSelection } from "../measureSelection/MeasureSelection";
 import { RecordingGapOverlay } from "../recordingGapOverlay/RecordingGapOverlay";
->>>>>>> 9f22412d5ae93591bd5781ea71b2158a3ee8aac7
 import {
   ClearMeasureButton,
   ClearMeasureOverlay,
@@ -30,8 +25,8 @@ interface WavePlotViewProps {
   zoom: AudioSpectrogramZoomControls;
   measure: AudioSpectrogramMeasureControls;
   playback: AudioSpectrogramPlaybackControls;
-  isReadyAudio: boolean;
   timeline: AudioSpectrogramTimelineControls;
+  isReadyAudio: boolean;
 }
 
 export const WavePlotView = ({
@@ -39,14 +34,13 @@ export const WavePlotView = ({
   zoom,
   measure,
   playback,
-  isReadyAudio,
   timeline: { timelineStartMs, recordingStartOffsetSeconds, goToRecordingStart },
+  isReadyAudio,
 }: WavePlotViewProps) => {
   const { selection, onDragStart, onDragMove, onDragEnd } = zoom;
   const { measureArea, measureBox, isMeasuring, onMeasureStart, onMeasureMove, onMeasureEnd, onMeasureCancel } = measure;
   const zoomSelection = selection ? getZoomSelection(selection) : null;
   const { playbackPosition } = playback;
-  const isProgressInGap = playbackPosition.currentTime < recordingStartOffsetSeconds;
 
   const hasCommittedMeasure = !!measureArea && !isMeasuring;
 
@@ -81,22 +75,14 @@ export const WavePlotView = ({
           if (event.ctrlKey) event.preventDefault()
         }}
       >
-         {playbackPosition.recordingStartPx > 0 && (
+        {playbackPosition.recordingStartPx > 0 && (
           <RecordingGapOverlay
             gapWidthPx={playbackPosition.recordingStartPx}
             recordingStartClockTime={formatClockTime(timelineStartMs, recordingStartOffsetSeconds)}
             onGoToRecording={goToRecordingStart}
           />
->>>>>>> 9f22412d5ae9359
-        {zoomSelection && (
-          <ZoomSelectionHighlight
-            style={zoomSelection}
-          />
         )}
-        {measureArea && measureBox && (
-          <MeasureSelection measureArea={measureArea} measureBox={measureBox} isMeasuring={isMeasuring} />
-        )}
-         {isReadyAudio && (
+        {isReadyAudio && (
           <ClearMeasureOverlay onPointerDown={(event) => event.stopPropagation()}>
             {hasCommittedMeasure ? (
               clearMeasureButton
@@ -108,14 +94,20 @@ export const WavePlotView = ({
 
           </ClearMeasureOverlay>
         )}
-        <ProgressTimeTooltip style={{ transform: `translateX(${playbackPosition.progressLinePx}px)` }}>
-          {timeFormat(playbackPosition.currentTime)}
-        </ProgressTimeTooltip>
-        {!isProgressInGap && (
-          <ProgressTimeTooltip style={{ left: playbackPosition.progressLinePx }}>
-            {formatClockTime(timelineStartMs, playbackPosition.currentTime)}
-          </ProgressTimeTooltip>
+        {zoomSelection && (
+          <ZoomSelectionHighlight
+            style={{
+              left: zoomSelection.startSelection,
+              width: zoomSelection.selectionWidth,
+            }}
+          />
         )}
+        {measureArea && measureBox && (
+          <MeasureSelection measureArea={measureArea} measureBox={measureBox} isMeasuring={isMeasuring} />
+        )}
+        <ProgressTimeTooltip style={{ transform: `translateX(${playbackPosition.progressLinePx}px)` }}>
+          {formatClockTime(timelineStartMs, playbackPosition.currentTime)}
+        </ProgressTimeTooltip>
       </WavePlotWrapper>
     </WavePlotContainer>
   );

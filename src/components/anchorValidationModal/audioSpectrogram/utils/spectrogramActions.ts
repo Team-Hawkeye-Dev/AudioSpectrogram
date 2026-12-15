@@ -75,19 +75,22 @@ export const onSpectrogramPlayback = (
   waveSurfer: WaveSurfer,
   setIsPlaying: (isPlaying: boolean) => void,
   setPlaybackPosition: (playbackPosition: PlaybackPosition) => void,
-  timeShift: number,
+  leadInSeconds: number,
 ) => {
   const updatePlaybackPosition = () => {
     const currentTime = waveSurfer.getCurrentTime()
     const progressLineOffsetPx = currentTime * waveSurfer.options.minPxPerSec
     const progressLinePx = progressLineOffsetPx - waveSurfer.getScroll()
-    const recordingStartPx = timeShift * waveSurfer.options.minPxPerSec - waveSurfer.getScroll()
+    const recordingStartPx = leadInSeconds * waveSurfer.options.minPxPerSec - waveSurfer.getScroll()
     setPlaybackPosition({ currentTime, progressLinePx, recordingStartPx })
   }
 
   setWaveSurferPlayCallback(waveSurfer, () => setIsPlaying(true))
   waveSurfer.on('pause', () => setIsPlaying(false))
   waveSurfer.on('finish', () => setIsPlaying(false))
+  waveSurfer.on('ready', () => {
+    if (leadInSeconds > 0) waveSurfer.setTime(leadInSeconds)
+  })
   waveSurfer.on('ready', updatePlaybackPosition)
   waveSurfer.on('timeupdate', updatePlaybackPosition)
   setWaveSurferScrollCallback(waveSurfer, updatePlaybackPosition)
