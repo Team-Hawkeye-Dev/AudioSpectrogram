@@ -9,6 +9,7 @@ import { getMeasurePointFromPx, type MeasureAreaScale } from '../../../../core/c
 
 interface UseSpectrogramHoverProps extends SpectrogramInteractionContext {
   maxFrequencyHz: number;
+  leadInSeconds: number;
 }
 
 const clamp = (value: number, min: number, max: number): number =>
@@ -18,6 +19,7 @@ export const useSpectrogramHover = ({
   waveSurferInstanceRef,
   isReadyAudio,
   maxFrequencyHz,
+  leadInSeconds,
 }: UseSpectrogramHoverProps): AudioSpectrogramHoverControls => {
   const [hoverPoint, setHoverPoint] = useState<HoverPoint | null>(null);
 
@@ -41,13 +43,19 @@ export const useSpectrogramHover = ({
 
     const { timeSeconds, frequencyHz } = getMeasurePointFromPx(scrolledXPx, heightFromBottomPx, scale);
 
+    const isBeforeRecording = timeSeconds < leadInSeconds;
+    if (isBeforeRecording) {
+      setHoverPoint(null);
+      return;
+    }
+
     setHoverPoint({
       xPx: pointerXPx,
       yPx: pointerYPx,
       timeSeconds,
       frequencyHz,
     });
-  }, [isReadyAudio, maxFrequencyHz, waveSurferInstanceRef]);
+  }, [isReadyAudio, maxFrequencyHz, leadInSeconds, waveSurferInstanceRef]);
 
   const onHoverLeave = useCallback(() => setHoverPoint(null), []);
 
