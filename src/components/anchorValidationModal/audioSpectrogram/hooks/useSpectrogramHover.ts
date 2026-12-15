@@ -1,12 +1,13 @@
-import { useCallback, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useState, type PointerEvent } from 'react';
 import { getSpectrogramHeightPx } from '../utils/spectrogramHeight';
+import { setWaveSurferScrollCallback, setWaveSurferZoomCallback } from '../utils/spectrogramActions';
 import type { SpectrogramInteractionContext } from '../types/audioSpectrogram.types';
 import type {
   AudioSpectrogramHoverControls,
   HoverPoint,
 } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 import { HOVER_TOOLTIP_OFFSET_PX } from '../../../../core/components/spectrogram/audioSpectrogramViewer/consts';
-import { getMeasurePointFromPx, getPointerPx, type MeasureAreaScale } from '../../../../core/components/spectrogram/audioSpectrogramViewer/components/measureSelection/MeasureSelection';
+import { getMeasurePointFromPx, getPointerPx, type MeasureAreaScale, type PointerPx } from '../../../../core/components/spectrogram/audioSpectrogramViewer/components/measureSelection/MeasureSelection';
 
 interface UseSpectrogramHoverProps extends SpectrogramInteractionContext {
   maxFrequencyHz: number;
@@ -20,54 +21,61 @@ const getTooltipShift = (pointerPx: number, plotSizePx: number) => {
 };
 
 export const useSpectrogramHover = ({
+  spectrogramContainerRef,
   waveSurferInstanceRef,
   isReadyAudio,
   maxFrequencyHz,
   leadInSeconds,
 }: UseSpectrogramHoverProps): AudioSpectrogramHoverControls => {
-  const [hoverPoint, setHoverPoint] = useState<HoverPoint | null>(null);
+  const [pointerPx, setPointerPx] = useState<PointerPx | null>(null);
 
-  const onHoverMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
+  // The view moved under the pointer, so the time and frequency under it are no longer valid
+  useEffect(() => {
     const waveSurfer = waveSurferInstanceRef.current;
     if (!isReadyAudio || !waveSurfer) return;
 
-    const plot = event.currentTarget;
+    const clearPointer = () => setPointerPx(null);
+    const unsubscribeScroll = setWaveSurferScrollCallback(waveSurfer, clearPointer);
+    const unsubscribeZoom = setWaveSurferZoomCallback(waveSurfer, clearPointer);
+    return () => {
+      unsubscribeScroll();
+      unsubscribeZoom();
+    };
+  }, [isReadyAudio, waveSurferInstanceRef]);
+
+  const getHoverPoint = (): HoverPoint | null => {
+    const waveSurfer = waveSurferInstanceRef.current;
+    const plot = spectrogramContainerRef.current;
+    if (!pointerPx || !waveSurfer || !plot) return null;
+
+    const { xPx, yPx } = pointerPx;
     const plotWidthPx = plot.clientWidth;
     const spectrogramHeightPx = getSpectrogramHeightPx(plot);
+    const isOutsideSpectrogram = xPx < 0 || xPx > plotWidthPx || yPx < 0 || yPx > spectrogramHeightPx;
 
-    const { xPx: pointerXPx, yPx: pointerYPx } = getPointerPx(event);
-    const isOutsideSpectrogram = pointerXPx < 0 || pointerXPx > plotWidthPx || pointerYPx < 0 || pointerYPx > spectrogramHeightPx;
-
-    const scrolledXPx = waveSurfer.getScroll() + pointerXPx;
-    const heightFromBottomPx = spectrogramHeightPx - pointerYPx;
-
-    const scale: MeasureAreaScale = {
-      pxPerSecond: waveSurfer.options.minPxPerSec,
-      pxPerHz: spectrogramHeightPx / maxFrequencyHz,
-    };
+    const scrolledXPx = waveSurfer.getScroll() + xPx;
+    const heightFromBottomPx = spectrogramHeightPx - yPx;
+    const pxPerSecond = waveSurfer.options.minPxPerSec;
+    const pxPerHz = spectrogramHeightPx / maxFrequencyHz;
+    const scale: MeasureAreaScale = { pxPerSecond, pxPerHz };
 
     const { timeSeconds, frequencyHz } = getMeasurePointFromPx(scrolledXPx, heightFromBottomPx, scale);
 
     const isBeforeRecording = timeSeconds < leadInSeconds;
-    if (isOutsideSpectrogram || isBeforeRecording) {
-      setHoverPoint(null);
-      return;
-    }
+    if (isOutsideSpectrogram || isBeforeRecording) return null;
 
-    const tooltipShiftX = getTooltipShift(pointerXPx, plotWidthPx);
-    const tooltipShiftY = getTooltipShift(pointerYPx, spectrogramHeightPx);
+    const tooltipShiftX = getTooltipShift(xPx, plotWidthPx);
+    const tooltipShiftY = getTooltipShift(yPx, spectrogramHeightPx);
 
-    setHoverPoint({
-      xPx: pointerXPx,
-      yPx: pointerYPx,
-      timeSeconds,
-      frequencyHz,
-      tooltipShiftX,
-      tooltipShiftY,
-    });
-  }, [isReadyAudio, maxFrequencyHz, leadInSeconds, waveSurferInstanceRef]);
+    return { xPx, yPx, timeSeconds, frequencyHz, tooltipShiftX, tooltipShiftY };
+  };
 
-  const onHoverLeave = useCallback(() => setHoverPoint(null), []);
+  const onHoverMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
+    if (!isReadyAudio) return;
+    setPointerPx(getPointerPx(event));
+  }, [isReadyAudio]);
 
-  return { hoverPoint, onHoverMove, onHoverLeave };
+  const onHoverLeave = useCallback(() => setPointerPx(null), []);
+
+  return { hoverPoint: getHoverPoint(), onHoverMove, onHoverLeave };
 };
