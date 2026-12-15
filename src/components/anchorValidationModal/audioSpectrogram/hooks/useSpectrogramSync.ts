@@ -11,7 +11,7 @@ import { useMassiviAppStore } from '../../../../store/useStore';
 interface UseSpectrogramSyncProps {
   waveSurferInstanceRef: RefObject<WaveSurfer | null>;
   isReadyAudio: boolean;
-  applyZoomView: (view: InitialView) => void;
+  applyXZoomView: (view: InitialView) => void;
   resetZoom: () => void;
   maxFrequencyHz: number;
   frequencyView: FrequencyView;
@@ -21,7 +21,7 @@ interface UseSpectrogramSyncProps {
 export const useSpectrogramSync = ({
   waveSurferInstanceRef,
   isReadyAudio,
-  applyZoomView,
+  applyXZoomView,
   resetZoom,
   maxFrequencyHz,
   frequencyView,
@@ -59,8 +59,8 @@ export const useSpectrogramSync = ({
     const waveSurfer = waveSurferInstanceRef.current;
     if (!isSyncActive || !waveSurfer || !syncedXAxisView) return;
 
-    followSyncedXAxisView(waveSurfer, syncedXAxisView, applyZoomView);
-  }, [isSyncActive, syncedXAxisView, waveSurferInstanceRef, applyZoomView]);
+    followSyncedXAxisView(waveSurfer, syncedXAxisView, applyXZoomView);
+  }, [isSyncActive, syncedXAxisView, waveSurferInstanceRef, applyXZoomView]);
 
   useEffect(() => {
     if (!isSyncActive) return;

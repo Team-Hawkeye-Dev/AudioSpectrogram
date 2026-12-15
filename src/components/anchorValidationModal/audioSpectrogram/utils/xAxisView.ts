@@ -14,7 +14,7 @@ export const getVisibleXAxisView = (waveSurfer: WaveSurfer): SyncedXAxisView => 
   return { startTime, visibleSeconds };
 };
 
-export const followSyncedXAxisView = (waveSurfer: WaveSurfer, syncedXAxisView: SyncedXAxisView, applyZoomView: (view: InitialView) => void) => {
+export const followSyncedXAxisView = (waveSurfer: WaveSurfer, syncedXAxisView: SyncedXAxisView, applyXZoomView: (view: InitialView) => void) => {
   const currentPxPerSec = waveSurfer.options.minPxPerSec;
   const currentScrollPx = waveSurfer.getScroll();
   const visibleWidthPx = waveSurfer.getWidth();
@@ -25,7 +25,7 @@ export const followSyncedXAxisView = (waveSurfer: WaveSurfer, syncedXAxisView: S
   const scrollDifferencePx = targetScrollPx - currentScrollPx;
 
   if (isOutOfSync(zoomDifferencePx)) {
-    applyZoomView({ minPxPerSec: targetPxPerSec, scrollTime: syncedXAxisView.startTime });
+    applyXZoomView({ minPxPerSec: targetPxPerSec, scrollTime: syncedXAxisView.startTime });
     return;
   }
   if (isOutOfSync(scrollDifferencePx)) waveSurfer.setScroll(targetScrollPx);

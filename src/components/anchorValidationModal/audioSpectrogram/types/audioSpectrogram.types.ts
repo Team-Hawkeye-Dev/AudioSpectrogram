@@ -19,6 +19,10 @@ export interface AudioSpectrogramSource {
   timeShiftSeconds: number;
 }
 
+export interface AudioSpectrogramSourcePlotProps extends AudioSpectrogramSource {
+  maxSyncedFrequencyHz: number;
+}
+
 export interface SoundLabel {
   startTime: number;
   endTime: number;
@@ -35,7 +39,7 @@ export interface ZoomSelectionProps extends SpectrogramInteractionContext {
   spectrogramPluginRef: RefObject<WindowedSpectrogramPlugin | null>;
   maxFrequencyHz: number;
   initialViewRef: RefObject<InitialView | null>;
-  applyZoomView: (view: InitialView) => void;
+  applyXZoomView: (view: InitialView) => void;
   leadInSeconds: number;
 }
 
