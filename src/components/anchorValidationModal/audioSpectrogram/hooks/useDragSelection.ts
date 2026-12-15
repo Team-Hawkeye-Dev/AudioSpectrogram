@@ -1,7 +1,8 @@
 import { useCallback, useState, useRef, type PointerEvent, type RefObject } from 'react';
 import type WaveSurfer from 'wavesurfer.js';
 import { useSnackbar } from 'notistack';
-import { CLICK_MAX_DRAG_PX, CONTAINER_CENTER_RATIO, DRAG_ZOOM_OUT_FACTOR, MAX_ZOOM_CANVAS_PX, MAX_ZOOM_VISIBLE_SECONDS, MIN_ZOOM_SELECTION_PX, TIME_AXIS_HEIGHT_PX } from '../consts/audioSpectrogram.consts';
+import { getSpectrogramHeightPx } from '../utils/spectrogramHeight';
+import { CLICK_MAX_DRAG_PX, CONTAINER_CENTER_RATIO, DRAG_ZOOM_OUT_FACTOR, MAX_ZOOM_CANVAS_PX, MAX_ZOOM_VISIBLE_SECONDS, MIN_ZOOM_SELECTION_PX } from '../consts/audioSpectrogram.consts';
 import type { SpectrogramInteractionContext } from '../types/audioSpectrogram.types';
 import type { DragSelection } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 import { isFrequencySelection } from '../../../../core/components/spectrogram/audioSpectrogramViewer/utils/selectionHighlight';
@@ -36,10 +37,10 @@ spectrogramPlotType, spectrogramContainerRef, spectrogramPluginRef, waveSurferIn
 
     //The canvas height is measured once when the plugin is created, so the drag
     //ratio must use that same height and not the fluid wrapper height
-    const getSpectrogramHeightPx = (target: HTMLElement) => spectrogramPluginRef.current?.['height'] ?? target.clientHeight - TIME_AXIS_HEIGHT_PX
+    const getCanvasHeightPx = (target: HTMLElement) => spectrogramPluginRef.current?.['height'] ?? getSpectrogramHeightPx(target)
 
     const getPointerYWithinPlotPx = (event: PointerEvent<HTMLDivElement>) => {
-        const spectrogramHeightPx = getSpectrogramHeightPx(event.currentTarget)
+        const spectrogramHeightPx = getCanvasHeightPx(event.currentTarget)
         const pointerYPx = event.clientY - getRect(event.currentTarget).top
         return Math.min(Math.max(pointerYPx, 0), spectrogramHeightPx)
     }
@@ -128,7 +129,7 @@ spectrogramPlotType, spectrogramContainerRef, spectrogramPluginRef, waveSurferIn
             showMaxZoomReached()
             return
         }
-        const spectrogramHeightPx = getSpectrogramHeightPx(spectrogramContainer)
+        const spectrogramHeightPx = getCanvasHeightPx(spectrogramContainer)
         const selectionTopRatio = startYPx / spectrogramHeightPx
         const selectionBottomRatio = endYPx / spectrogramHeightPx
         onYAxisZoomIn(selectionTopRatio, selectionBottomRatio)

@@ -1,5 +1,5 @@
 import { useCallback, useState, type PointerEvent } from 'react';
-import { TIME_AXIS_HEIGHT_PX } from '../consts/audioSpectrogram.consts';
+import { getSpectrogramHeightPx } from '../utils/spectrogramHeight';
 import type { SpectrogramInteractionContext } from '../types/audioSpectrogram.types';
 import type {
   AudioSpectrogramHoverControls,
@@ -27,7 +27,7 @@ export const useSpectrogramHover = ({
 
     const plot = event.currentTarget;
     const plotRect = plot.getBoundingClientRect();
-    const spectrogramHeightPx = plot.clientHeight - TIME_AXIS_HEIGHT_PX;
+    const spectrogramHeightPx = getSpectrogramHeightPx(plot);
 
     const pointerXPx = clamp(event.clientX - plotRect.left, 0, plot.clientWidth);
     const pointerYPx = clamp(event.clientY - plotRect.top, 0, spectrogramHeightPx);
