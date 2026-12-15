@@ -13,11 +13,12 @@ import {
 import { createWaveSurferPlugins, DEFAULT_WAVESURFER_OPTIONS } from '../consts/audioSpectrogramPluginsSettings';
 import type { AudioSpectrogramViewerProps, InitialView } from '../types/audioSpectrogram.types';
 import { onSpectrogramPlayback, onSpectrogramReady, rerenderSpectrogramAtZoom } from '../utils/spectrogramActions';
+import { createTimelineControls } from '../utils/createTimelineControls';
 import { useLabelRegions } from './useLabelRegions';
 import type { PlaybackPosition } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 import { useMassiviAppStore } from '../../../../store/useStore';
 
-export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequencyHz: number, spectrogramPlotType: SpectrogramType, pickingLabelData: string | undefined): AudioSpectrogramViewerProps => {
+export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequencyHz: number, spectrogramPlotType: SpectrogramType, pickingLabelData: string | undefined, timelineStartMs: number | undefined, timeShift: number): AudioSpectrogramViewerProps => {
   const theme = useTheme();
   const spectrogramContainerRef = useRef<HTMLDivElement | null>(null);
   const waveSurferInstanceRef = useRef<WaveSurfer | null>(null);
@@ -68,7 +69,7 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
 
   useEffect(() => {
     const spectrogramContainer = spectrogramContainerRef.current;
-    if (!spectrogramContainer || !audioUrl) return;
+    if (!spectrogramContainer || !audioUrl || timelineStartMs === undefined) return;
 
     const containerWidth = spectrogramContainer.clientWidth;
     const containerHeight = spectrogramContainer.clientHeight - TIME_AXIS_HEIGHT_PX;
@@ -86,7 +87,8 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
     const { spectrogramPlugin, regionsPlugin, plugins } = createWaveSurferPlugins({
       containerHeight,
       maxFrequencyHz,
-      theme
+      theme,
+      timelineStartMs
     })
     spectrogramPluginRef.current = spectrogramPlugin
     regionsPluginRef.current = regionsPlugin
@@ -99,7 +101,7 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
       plugins,
     });
 
-    onSpectrogramPlayback(waveSurfer, setIsPlaying, setPlaybackPosition);
+    onSpectrogramPlayback(waveSurfer, setIsPlaying, setPlaybackPosition, timeShift);
 
     const cleanupSpectrogram = onSpectrogramReady(
       waveSurferInstanceRef,
@@ -115,7 +117,7 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
       setIsPlaying(false)
       setPlaybackPosition(INITIAL_PLAYBACK_POSITION)
     }
-  }, [audioUrl, maxFrequencyHz, theme, spectrogramPlotType, setAudioDuration, setSpectrogramWindow, fitViewToShortAudio]);
+  }, [audioUrl, maxFrequencyHz, theme, spectrogramPlotType, timelineStartMs, timeShift, setAudioDuration, setSpectrogramWindow, fitViewToShortAudio]);
 
   const detections = useLabelRegions({
     spectrogramContainerRef,
@@ -123,11 +125,17 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
     regionsPluginRef,
     audioUrl,
     pickingLabelData,
+    timeShift,
     isReadyAudio,
   });
 
   const togglePlay = () => {
-    void waveSurferInstanceRef.current?.playPause();
+    const waveSurfer = waveSurferInstanceRef.current;
+    if (!waveSurfer) return;
+
+    const currentTime = waveSurfer.getCurrentTime();
+    const isOutsideRecording = currentTime < timeShift || currentTime >= waveSurfer.getDuration();
+    void (isOutsideRecording ? waveSurfer.play(timeShift) : waveSurfer.playPause());
   };
 
   return {
@@ -140,6 +148,7 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
     togglePlay,
     playbackPosition,
     detections,
+    timeline: createTimelineControls(waveSurferInstanceRef, timelineStartMs, timeShift),
     applyZoomView,
   };
 };
