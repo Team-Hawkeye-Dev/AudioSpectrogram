@@ -14,7 +14,7 @@ export const WavePlotWrapper = styled(Box)({
     width: '100%',
     flex: 1,
     minHeight: 0,
-    cursor: 'crosshair'
+    cursor: 'crosshair',
 })
 
 export const ZoomSelectionHighlight = styled(Box)(({theme}) => ({

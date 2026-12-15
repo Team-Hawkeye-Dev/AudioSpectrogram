@@ -8,6 +8,7 @@ import type { AudioSPectrogramUrlData } from '../types/audioSpectrogram.types';
 export type AudioSpectrogramUrlStatus = {
   audioUrl: string | undefined;
   pickingLabelData: string | undefined;
+  recordingStartTimeMs: number | undefined;
   isFetching: boolean,
   error: Error | null
 }
@@ -28,10 +29,20 @@ export const useAudioSpectrogramUrl = (
       const soundData = await fetchSoundData(audioGuid, spectrogramType);
       const session = soundData.sessions[0];
       if (!session) return undefined;
-      return { audioUrl: createAudioSpectrogramUrl(session.fileData), pickingLabelData: session.pickingLabelData };
+      return {
+        audioUrl: createAudioSpectrogramUrl(session.fileData),
+        pickingLabelData: session.pickingLabelData,
+        recordingStartTimeMs: Date.parse(session.startTime),
+      };
     },
     enabled: !!audioGuid,
   });
 
-  return { audioUrl: data?.audioUrl, pickingLabelData: data?.pickingLabelData, isFetching, error };
+  return {
+    audioUrl: data?.audioUrl,
+    pickingLabelData: data?.pickingLabelData,
+    recordingStartTimeMs: data?.recordingStartTimeMs,
+    isFetching,
+    error,
+  };
 };

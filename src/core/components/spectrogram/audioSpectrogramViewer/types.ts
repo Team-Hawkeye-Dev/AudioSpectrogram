@@ -49,6 +49,13 @@ export interface AudioSpectrogramMeasureControls {
 export interface PlaybackPosition {
     currentTime: number;
     progressLinePx: number;
+    recordingStartPx: number;
+}
+
+export interface AudioSpectrogramTimelineControls {
+    timelineStartMs: number;
+    recordingStartOffsetSeconds: number;
+    goToRecordingStart?: () => void;
 }
 
 export interface AudioSpectrogramPlaybackControls {
@@ -78,5 +85,6 @@ export interface AudioSpectrogramViewerProps {
     playback: AudioSpectrogramPlaybackControls;
     detections: AudioSpectrogramDetectionControls;
     sync: AudioSpectrogramSyncControls;
+    timeline: AudioSpectrogramTimelineControls;
     isReadyAudio: boolean;
 }

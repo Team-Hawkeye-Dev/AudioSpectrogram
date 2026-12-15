@@ -28,7 +28,7 @@ export const SpectrogramControlsRow = ({ zoom, playback, detections, sync: { isS
                 size="small"
                 startIcon={<ZoomOutMapIcon fontSize="small" />}
             >
-                Reset zoom
+                Reset
             </ResetZoomButton>
             <SyncButton
                 isSynced={isSynced}
