@@ -121,7 +121,6 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
     spectrogramContainerRef,
     waveSurferInstanceRef,
     regionsPluginRef,
-    audioUrl,
     pickingLabelData,
     isReadyAudio,
   });

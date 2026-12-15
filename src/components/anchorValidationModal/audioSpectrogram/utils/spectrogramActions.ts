@@ -65,6 +65,9 @@ export const renderEveryTimeLabel = (timeLinePlugin: TimelinePlugin) => {
 export const setWaveSurferPlayCallback = (waveSurfer: WaveSurfer, onPlay: () => void): (() => void) =>
   waveSurfer.on('play', onPlay)
 
+export const setWaveSurferTimeUpdateCallback = (waveSurfer: WaveSurfer, onTimeUpdate: (currentTime: number) => void): (() => void) =>
+  waveSurfer.on('timeupdate', onTimeUpdate)
+
 export const setWaveSurferScrollCallback = (waveSurfer: WaveSurfer, onScroll: () => void): (() => void) =>
   waveSurfer.on('scroll', onScroll)
 
@@ -97,4 +100,10 @@ export const scrollRegionIntoView = (waveSurfer: WaveSurfer, region: Region, con
   const visibleEndTime = visibleStartTime + containerWidthPx / minPxPerSec
   const isRegionVisible = region.start >= visibleStartTime && region.end <= visibleEndTime
   if (!isRegionVisible) waveSurfer.setScrollTime(region.start)
+}
+
+export const revealRegionUpTo = (region: Region, currentTime: number) => {
+  if (!region.element) return
+  const playedRatio = Math.min(1, Math.max(0, (currentTime - region.start) / (region.end - region.start)))
+  region.element.style.clipPath = `inset(0 ${(1 - playedRatio) * 100}% 0 0)`
 }

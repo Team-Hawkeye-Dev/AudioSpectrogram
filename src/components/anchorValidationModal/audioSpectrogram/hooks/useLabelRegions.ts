@@ -2,46 +2,34 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { alpha, useTheme } from '@mui/material/styles';
 import { useSnackbar } from 'notistack';
 import type { Region } from 'wavesurfer.js/dist/plugins/regions.js';
-import { PICKING_LABEL_FIELD_SEPARATOR, PICKING_LABEL_LINE_SEPARATOR } from '../consts/audioSpectrogram.consts';
+import { DETECTION_BOUNDS_TOLERANCE_SECONDS, PICKING_LABEL_FIELD_SEPARATOR, PICKING_LABEL_LINE_SEPARATOR } from '../consts/audioSpectrogram.consts';
 import type { SoundLabel, UseLabelRegionsProps } from '../types/audioSpectrogram.types';
 import type { AudioSpectrogramDetectionControls } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
-import { setWaveSurferPlayCallback, scrollRegionIntoView } from '../utils/spectrogramActions';
-import type WaveSurfer from 'wavesurfer.js';
+import { setWaveSurferTimeUpdateCallback, scrollRegionIntoView, revealRegionUpTo } from '../utils/spectrogramActions';
 
 export const useLabelRegions = ({
   spectrogramContainerRef,
   waveSurferInstanceRef,
   regionsPluginRef,
-  audioUrl,
   pickingLabelData,
   isReadyAudio,
 }: UseLabelRegionsProps): AudioSpectrogramDetectionControls => {
   const theme = useTheme();
   const { enqueueSnackbar } = useSnackbar();
-  const labelAudioRef = useRef<HTMLAudioElement | null>(null);
   const labelsRef = useRef<Region[]>([]);
-  const playingShadeRef = useRef<Region | null>(null);
+  const playingDetectionRef = useRef<Region | null>(null);
   const [currentDetectionIndex, setCurrentDetectionIndex] = useState<number>(-1);
-  const savedAutoScrollRef = useRef<boolean | null>(null);
 
-  const restoreAutoScroll = useCallback((waveSurfer: WaveSurfer) => {
-    if (savedAutoScrollRef.current === null) return;
-    waveSurfer.options.autoScroll = savedAutoScrollRef.current;
-    savedAutoScrollRef.current = null;
-  }, [waveSurferInstanceRef]);
-
-  const stopLabelAudio = useCallback(() => {
-    labelAudioRef.current?.pause();
-    playingShadeRef.current?.remove();
-    playingShadeRef.current = null;
+  const clearPlayingDetection = useCallback(() => {
+    playingDetectionRef.current?.remove();
+    playingDetectionRef.current = null;
   }, []);
 
   useEffect(() => {
     const waveSurfer = waveSurferInstanceRef.current;
     const regionsPlugin = regionsPluginRef.current;
-    if (!isReadyAudio || !waveSurfer || !regionsPlugin || !audioUrl || !pickingLabelData) return;
+    if (!isReadyAudio || !waveSurfer || !regionsPlugin || !pickingLabelData) return;
 
-    labelAudioRef.current = new Audio(audioUrl);
     labelsRef.current = pickingLabelData
       .trim()
       .split(PICKING_LABEL_LINE_SEPARATOR)
@@ -59,54 +47,57 @@ export const useLabelRegions = ({
           resize: false,
         }),
       );
-    const unsubscribeFromPlay = setWaveSurferPlayCallback(waveSurfer, () => {
-      stopLabelAudio();
-      restoreAutoScroll(waveSurfer);
+    // Runs on every playback or seek step, so the shade stays aligned with the progress line
+    const unsubscribeFromTimeUpdate = setWaveSurferTimeUpdateCallback(waveSurfer, (currentTime) => {
+      const shade = playingDetectionRef.current;
+      if (!shade) return;
+
+      const hasSeekedAway =
+        currentTime < shade.start - DETECTION_BOUNDS_TOLERANCE_SECONDS ||
+        currentTime > shade.end + DETECTION_BOUNDS_TOLERANCE_SECONDS;
+      if (hasSeekedAway) {
+        clearPlayingDetection();
+        return;
+      }
+      if (currentTime >= shade.end) {
+        const detectionEnd = shade.end;
+        clearPlayingDetection();
+        waveSurfer.pause();
+        waveSurfer.setTime(detectionEnd);
+        return;
+      }
+      revealRegionUpTo(shade, currentTime);
     });
 
     return () => {
-      unsubscribeFromPlay();
-      stopLabelAudio();
-      restoreAutoScroll(waveSurfer)
+      unsubscribeFromTimeUpdate();
+      clearPlayingDetection();
       regionsPlugin.clearRegions();
       labelsRef.current = [];
       setCurrentDetectionIndex(-1);
     };
-  }, [isReadyAudio, audioUrl, pickingLabelData, theme, stopLabelAudio, waveSurferInstanceRef, regionsPluginRef]);
+  }, [isReadyAudio, pickingLabelData, theme, clearPlayingDetection, waveSurferInstanceRef, regionsPluginRef]);
 
-  const playLabel = async (label: Region) => {
+  const playLabel = (label: Region) => {
     const waveSurfer = waveSurferInstanceRef.current;
     const regionsPlugin = regionsPluginRef.current;
-    const labelAudio = labelAudioRef.current;
-    if (!waveSurfer || !regionsPlugin || !labelAudio) return;
+    if (!waveSurfer || !regionsPlugin) return;
 
-    stopLabelAudio();
-    waveSurfer.pause();
-    restoreAutoScroll(waveSurfer)
-    savedAutoScrollRef.current = waveSurfer.options.autoScroll;
-    waveSurfer.options.autoScroll = false;
+    clearPlayingDetection();
     scrollRegionIntoView(waveSurfer, label, spectrogramContainerRef.current?.clientWidth ?? 0);
-    labelAudio.currentTime = label.start;
-    await labelAudio.play();
+    waveSurfer.setTime(label.start);
 
-    const playingShade = regionsPlugin.addRegion({
+    const shade = regionsPlugin.addRegion({
       start: label.start,
       end: label.end,
       color: alpha(theme.palette.success.light, 0.45),
       drag: false,
       resize: false,
     });
-    playingShadeRef.current = playingShade;
+    revealRegionUpTo(shade, label.start);
+    playingDetectionRef.current = shade;
 
-    await playingShade.element?.animate(
-      [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }],
-      { duration: (label.end - label.start) * 1000 },
-    ).finished;
-
-    if (playingShadeRef.current === playingShade) {
-      stopLabelAudio();
-      restoreAutoScroll(waveSurfer)
-    }
+    void waveSurfer.play();
   };
 
   const goToDetection = (detectionIndex: number) => {
@@ -123,12 +114,12 @@ export const useLabelRegions = ({
       return;
     }
     setCurrentDetectionIndex(detectionIndex);
-    void playLabel(labelsRef.current[detectionIndex]);
+    playLabel(labelsRef.current[detectionIndex]);
   };
 
   const goToFirstDetection = () => {
     const firstDetection = labelsRef.current[0]
-    waveSurferInstanceRef.current?.setScrollTime(firstDetection.start);
+    if (firstDetection) waveSurferInstanceRef.current?.setScrollTime(firstDetection.start);
     goToDetection(0);
   };
 
