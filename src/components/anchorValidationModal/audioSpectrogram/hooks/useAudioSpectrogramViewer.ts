@@ -39,7 +39,7 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
     [setSpectrogramAudioDuration, spectrogramPlotType],
   );
 
-  const applyZoomView = useCallback((view: InitialView) => {
+  const applyXZoomView = useCallback((view: InitialView) => {
     const waveSurferInstance = waveSurferInstanceRef.current;
     const decodedAudio = waveSurferInstance?.getDecodedData()
     if (!waveSurferInstance || !decodedAudio) return;
@@ -65,8 +65,8 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
       currentStartTime: DEFAULT_INITIAL_SCROLL_TIME,
       currentEndTime: audioDuration
     })
-    applyZoomView(fitView)
-  }, [spectrogramPlotType, setSpectrogramWindow, applyZoomView]);
+    applyXZoomView(fitView)
+  }, [spectrogramPlotType, setSpectrogramWindow, applyXZoomView]);
 
   useEffect(() => {
     const spectrogramContainer = spectrogramContainerRef.current;
@@ -122,7 +122,7 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
       setIsPlaying(false)
       setPlaybackPosition(INITIAL_PLAYBACK_POSITION)
     }
-  }, [audioUrl, maxFrequencyHz, theme, spectrogramPlotType, timelineStartMs, leadInSeconds, setAudioDuration, setSpectrogramWindow, fitViewToShortAudio]);
+  }, [audioUrl, maxFrequencyHz, theme, spectrogramPlotType, timelineStartMs, leadInSeconds, setAudioDuration, setSpectrogramWindow, applyXZoomView, fitViewToShortAudio]);
 
   const detections = useLabelRegions({
     spectrogramContainerRef,
@@ -159,7 +159,7 @@ export const useAudioSpectrogramViewer = (audioUrl: string | undefined, maxFrequ
     playbackPosition,
     detections,
     timeline: createTimelineControls(waveSurferInstanceRef, timelineStartMs, leadInSeconds),
-    applyZoomView,
+    applyXZoomView,
     leadInSeconds,
   };
 };

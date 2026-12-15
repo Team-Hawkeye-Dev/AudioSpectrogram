@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { ZoomSelectionProps } from '../types/audioSpectrogram.types';
+import { useSnackbar } from 'notistack';
+import type { ZoomSelectionPropsWithSync } from '../types/audioSpectrogram.types';
 import { useDragSelection } from './useDragSelection';
 import { useWheelScroll } from './useWheelScroll';
 import { CONTAINER_CENTER_RATIO, FREQUENCY_MIN_HZ, FULL_PERCENT, MAX_ZOOM_VISIBLE_HZ } from '../consts/audioSpectrogram.consts';
 import type { FrequencyView } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 import { useMassiviAppStore } from '../../../../store/useStore';
 import { getSharedYAxisView } from '../utils/yAxisView';
+import { formatMeasureFrequency } from '../../../../core/components/spectrogram/audioSpectrogramViewer/utils/formatMeasureValues';
 
 export const useZoomSelection = ({
   spectrogramContainerRef,
@@ -15,9 +17,11 @@ export const useZoomSelection = ({
   spectrogramPlotType,
   isReadyAudio,
   maxFrequencyHz,
-  applyZoomView,
+  applyXZoomView,
   leadInSeconds,
-}: ZoomSelectionProps) => {
+  maxSyncedFrequencyHz,
+}: ZoomSelectionPropsWithSync) => {
+  const { enqueueSnackbar } = useSnackbar();
   const spectrogramContainer = spectrogramContainerRef.current;
   const initialView = initialViewRef.current;
 
@@ -53,7 +57,7 @@ export const useZoomSelection = ({
     setFrequencyView(nextView);
   }, [spectrogramPluginRef, maxFrequencyHz]);
 
-  const zoomYAxisTo = useCallback((nextView: FrequencyView) => {
+  const applySyncedYAxisView = useCallback((nextView: FrequencyView) => {
     applyYAxisView(nextView);
     if (isSynced) setSyncedYAxisView(getSharedYAxisView(nextView, maxFrequencyHz));
   }, [applyYAxisView, isSynced, setSyncedYAxisView, maxFrequencyHz]);
@@ -67,15 +71,21 @@ export const useZoomSelection = ({
     const selectionSpanHz = (selectionBottomRatio - selectionTopRatio) * visibleSpanHz;
     const nextVisibleSpanHz = Math.max(selectionSpanHz, MAX_ZOOM_VISIBLE_HZ);
     const nextMinHz = Math.max(FREQUENCY_MIN_HZ, selectionMaxHz - nextVisibleSpanHz);
-    zoomYAxisTo({ minHz: nextMinHz, maxHz: nextMinHz + nextVisibleSpanHz });
-  }, [frequencyView, visibleSpanHz, zoomYAxisTo]);
+    const nextMaxHz = nextMinHz + nextVisibleSpanHz;
+
+    if (isSynced && nextMaxHz > maxSyncedFrequencyHz) {
+      enqueueSnackbar({ variant: 'warning', message: `selection abovd ${formatMeasureFrequency(maxSyncedFrequencyHz)} - Turn off sync to zoom into this frequency range`});
+      return;
+    }
+    applySyncedYAxisView({ minHz: nextMinHz, maxHz: nextMaxHz });
+  }, [frequencyView, visibleSpanHz, isSynced, maxSyncedFrequencyHz, enqueueSnackbar, applySyncedYAxisView]);
 
   const zoomOutYAxis = useCallback(() => {
     const halfVisibleSpanHz = visibleSpanHz * CONTAINER_CENTER_RATIO;
     const nextMinHz = Math.max(FREQUENCY_MIN_HZ, frequencyView.minHz - halfVisibleSpanHz);
     const nextMaxHz = Math.min(maxFrequencyHz, frequencyView.maxHz + halfVisibleSpanHz);
-    zoomYAxisTo({ minHz: nextMinHz, maxHz: nextMaxHz });
-  }, [frequencyView, visibleSpanHz, maxFrequencyHz, zoomYAxisTo]);
+    applySyncedYAxisView({ minHz: nextMinHz, maxHz: nextMaxHz });
+  }, [frequencyView, visibleSpanHz, maxFrequencyHz, applySyncedYAxisView]);
 
   const minXAxisZoom = useMemo(() => {
     if (!initialView || !spectrogramContainer) return initialView?.minPxPerSec ?? 0;
@@ -91,10 +101,10 @@ export const useZoomSelection = ({
     isReadyAudio,
     minXAxisZoomPxPerSec: minXAxisZoom,
     onXAxisZoomIn: (minPxPerSec, scrollTime) => {
-      applyZoomView({ minPxPerSec, scrollTime });
+      applyXZoomView({ minPxPerSec, scrollTime });
     },
     onXAxisZoomOut: (minPxPerSec, scrollTime) => {
-      applyZoomView({ minPxPerSec, scrollTime });
+      applyXZoomView({ minPxPerSec, scrollTime });
     },
     onYAxisZoomIn: zoomInYAxis,
     onYAxisZoomOut: zoomOutYAxis,
@@ -102,10 +112,10 @@ export const useZoomSelection = ({
   });
 
   const resetZoom = useCallback(() => {
-    applyZoomView({minPxPerSec: minXAxisZoom, scrollTime: 0})
-    zoomYAxisTo(fullFrequencyView)
+    applyXZoomView({minPxPerSec: minXAxisZoom, scrollTime: 0})
+    applySyncedYAxisView(fullFrequencyView)
     waveSurferInstanceRef.current?.setTime(leadInSeconds)
-  }, [minXAxisZoom, applyZoomView, zoomYAxisTo, fullFrequencyView]);
+  }, [minXAxisZoom, applyXZoomView, applySyncedYAxisView, fullFrequencyView, leadInSeconds, waveSurferInstanceRef]);
 
   return {
     selection,

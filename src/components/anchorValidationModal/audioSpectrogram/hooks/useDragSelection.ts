@@ -160,11 +160,6 @@ spectrogramPlotType, spectrogramContainerRef, spectrogramPluginRef, waveSurferIn
        }
        const finalSelection = { ...selection, currentXPx: endXPx, currentYPx: endYPx }
        if (isFrequencySelection(finalSelection)) {
-        const isTooSmallYAxisZoomIn = dragYPx > 0 && dragYPx < MIN_ZOOM_SELECTION_PX
-        if (isTooSmallYAxisZoomIn) {                                                                                                                                             
-            showSelectionTooSmall()
-            return
-        }
         zoomYAxisFromVerticalDrag(spectrogramContainer, selection.startYPx, endYPx)
         return
        }
