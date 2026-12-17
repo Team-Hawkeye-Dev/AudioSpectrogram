@@ -39,7 +39,8 @@ export const getScrolledYAxisView = (frequencyView: FrequencyView, scrollDirecti
   const zoomOutRatio = visibleSpanHz / maxFrequencyHz;
   const scrollStepHz = visibleSpanHz * zoomOutRatio * FREQUENCY_AXIS_SCROLL_RATIO;
   const maxScrollMinHz = maxFrequencyHz - visibleSpanHz;
-  const nextMinHz = clampScroll(frequencyView.minHz + scrollDirection * scrollStepHz, maxScrollMinHz);
+  const scrolledMinHz = frequencyView.minHz + scrollDirection * scrollStepHz;
+  const nextMinHz = clampScroll(scrolledMinHz, maxScrollMinHz);
 
   return { minHz: nextMinHz, maxHz: nextMinHz + visibleSpanHz };
 };
