@@ -1,1 +1,1 @@
-export const clampScroll = (value: number, max: number) => Math.min(max, Math.max(0, value));
+export const clampScroll = (value: number, max: number) => Math.max(0, Math.min(max, value));

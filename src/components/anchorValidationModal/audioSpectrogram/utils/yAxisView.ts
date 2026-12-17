@@ -36,8 +36,10 @@ export const followSyncedYAxisView = (
 // The step shrinks with the zoom level: big jumps when zoomed out, a few Hz when fully zoomed in
 export const getScrolledYAxisView = (frequencyView: FrequencyView, scrollDirection: number, maxFrequencyHz: number): FrequencyView => {
   const visibleSpanHz = frequencyView.maxHz - frequencyView.minHz;
-  const scrollStepHz = visibleSpanHz * (visibleSpanHz / maxFrequencyHz) * FREQUENCY_AXIS_SCROLL_RATIO;
-  const minHz = clampScroll(frequencyView.minHz + scrollDirection * scrollStepHz, Math.max(FREQUENCY_MIN_HZ, maxFrequencyHz - visibleSpanHz));
+  const zoomOutRatio = visibleSpanHz / maxFrequencyHz;
+  const scrollStepHz = visibleSpanHz * zoomOutRatio * FREQUENCY_AXIS_SCROLL_RATIO;
+  const maxScrollMinHz = maxFrequencyHz - visibleSpanHz;
+  const nextMinHz = clampScroll(frequencyView.minHz + scrollDirection * scrollStepHz, maxScrollMinHz);
 
-  return { minHz, maxHz: minHz + visibleSpanHz };
+  return { minHz: nextMinHz, maxHz: nextMinHz + visibleSpanHz };
 };
