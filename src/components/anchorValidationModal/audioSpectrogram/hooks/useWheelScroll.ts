@@ -1,15 +1,20 @@
 import { useEffect, useMemo } from 'react';
 import { TIME_AXIS_INTERVAL_SECONDS } from '../consts/audioSpectrogram.consts';
-import type { SpectrogramInteractionContext } from '../types/audioSpectrogram.types';
+import type { WheelScrollProps } from '../types/audioSpectrogram.types';
 import { onSpectrogramWheel } from '../utils/spectrogramActions';
 import { useMassiviAppStore } from '../../../../store/useStore';
+import { clampScroll } from '../utils/clampScroll';
+import { getScrolledYAxisView, isSameYAxisView } from '../utils/yAxisView';
 
 export const useWheelScroll = ({
   spectrogramContainerRef,
   waveSurferInstanceRef,
   spectrogramPlotType,
   isReadyAudio,
-}: SpectrogramInteractionContext) => {
+  frequencyView,
+  maxScrollFrequencyHz,
+  applyYAxisView,
+}: WheelScrollProps) => {
   const audioDuration = useMassiviAppStore((state) => state.anchorValidationSection.spectrogramAudioDuration[spectrogramPlotType])
   const setSpectrogramWindow = useMassiviAppStore((state) => state.anchorValidationSection.setSpectrogramWindow)
 
@@ -24,19 +29,22 @@ export const useWheelScroll = ({
     const handleWheel = (event: WheelEvent) => {
       event.preventDefault();
 
+      const scrollDirection = getScrollDirection(event.deltaY)
+      if (event.ctrlKey) {
+        const nextFrequencyView = getScrolledYAxisView(frequencyView, scrollDirection, maxScrollFrequencyHz);
+        if (!isSameYAxisView(nextFrequencyView, frequencyView)) applyYAxisView(nextFrequencyView);
+        return;
+      }
+
       const waveSurfer = waveSurferInstanceRef.current;
       if (!waveSurfer) return;
-    
-      const scrollDirection = getScrollDirection(event.deltaY)
+
       const containerWidth = container.clientWidth;
       const minPxPerSec = waveSurfer.options.minPxPerSec;
       const visibleDuration = containerWidth / minPxPerSec;
       const maxScrollTime = Math.max(0, audioDuration - visibleDuration);
       const currentScrollTime = waveSurfer.getScroll() / minPxPerSec;
-      const nextScrollTime = Math.min(
-        maxScrollTime,
-        Math.max(0, currentScrollTime + scrollDirection * TIME_AXIS_INTERVAL_SECONDS),
-      );
+      const nextScrollTime = clampScroll(currentScrollTime + scrollDirection * TIME_AXIS_INTERVAL_SECONDS, maxScrollTime);
 
       waveSurfer.setScrollTime(nextScrollTime);
       setSpectrogramWindow(spectrogramPlotType, {
@@ -46,5 +54,5 @@ export const useWheelScroll = ({
     };
 
     return onSpectrogramWheel(spectrogramContainerRef, handleWheel)
-  }, [audioDuration, spectrogramContainerRef, isReadyAudio, waveSurferInstanceRef, getScrollDirection, setSpectrogramWindow, spectrogramPlotType]);
+  }, [audioDuration, spectrogramContainerRef, isReadyAudio, waveSurferInstanceRef, getScrollDirection, setSpectrogramWindow, spectrogramPlotType, frequencyView, maxScrollFrequencyHz, applyYAxisView]);
 };

@@ -29,13 +29,6 @@ export const useZoomSelection = ({
   const isSynced = useMassiviAppStore((state) => state.anchorValidationSection.isSpectrogramSyncEnabled);
   const setSyncedYAxisView = useMassiviAppStore((state) => state.anchorValidationSection.setSyncedYAxisView);
 
-  useWheelScroll({
-    spectrogramContainerRef,
-    waveSurferInstanceRef,
-    spectrogramPlotType,
-    isReadyAudio,
-  });
-
   const fullFrequencyView = useMemo(() => ({ minHz: FREQUENCY_MIN_HZ, maxHz: maxFrequencyHz }), [maxFrequencyHz]);
   const [frequencyView, setFrequencyView] = useState<FrequencyView>(fullFrequencyView);
   const visibleSpanHz = frequencyView.maxHz - frequencyView.minHz;
@@ -86,6 +79,16 @@ export const useZoomSelection = ({
     const nextMaxHz = Math.min(maxFrequencyHz, frequencyView.maxHz + halfVisibleSpanHz);
     applySyncedYAxisView({ minHz: nextMinHz, maxHz: nextMaxHz });
   }, [frequencyView, visibleSpanHz, maxFrequencyHz, applySyncedYAxisView]);
+
+  useWheelScroll({
+    spectrogramContainerRef,
+    waveSurferInstanceRef,
+    spectrogramPlotType,
+    isReadyAudio,
+    frequencyView,
+    maxScrollFrequencyHz: isSynced ? maxSyncedFrequencyHz : maxFrequencyHz,
+    applyYAxisView: applySyncedYAxisView,
+  });
 
   const minXAxisZoom = useMemo(() => {
     if (!initialView || !spectrogramContainer) return initialView?.minPxPerSec ?? 0;

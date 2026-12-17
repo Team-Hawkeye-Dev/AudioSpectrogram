@@ -3,7 +3,7 @@ import type WaveSurfer from 'wavesurfer.js';
 import type RegionsPlugin from 'wavesurfer.js/dist/plugins/regions.js';
 import type WindowedSpectrogramPlugin from 'wavesurfer.js/dist/plugins/spectrogram-windowed.js';
 import type { SpectrogramType } from '../consts/audioSpectrogram.consts';
-import type { AudioSpectrogramDetectionControls, AudioSpectrogramTimelineControls, PlaybackPosition } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
+import type { AudioSpectrogramDetectionControls, AudioSpectrogramTimelineControls, FrequencyView, PlaybackPosition } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 
 export interface InitialView {
   minPxPerSec: number;
@@ -33,6 +33,12 @@ export interface SpectrogramInteractionContext {
   waveSurferInstanceRef: RefObject<WaveSurfer | null>;
   spectrogramPlotType: SpectrogramType;
   isReadyAudio: boolean;
+}
+
+export interface WheelScrollProps extends SpectrogramInteractionContext {
+  frequencyView: FrequencyView;
+  maxScrollFrequencyHz: number;
+  applyYAxisView: (view: FrequencyView) => void;
 }
 
 export interface ZoomSelectionProps extends SpectrogramInteractionContext {

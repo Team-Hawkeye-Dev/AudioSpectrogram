@@ -20,6 +20,7 @@ export const FULL_PERCENT = 100;
 export const MAX_ZOOM_CANVAS_PX = 60000;
 
 export const TIME_AXIS_INTERVAL_SECONDS = 5;
+export const FREQUENCY_AXIS_SCROLL_RATIO = 0.5;
 export const TIME_AXIS_HEIGHT_PX = 24;
 
 export const SPECTROGRAM_FFT_SAMPLES = 512;

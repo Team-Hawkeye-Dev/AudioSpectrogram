@@ -1,4 +1,5 @@
-import { FREQUENCY_MIN_HZ } from '../consts/audioSpectrogram.consts';
+import { FREQUENCY_AXIS_SCROLL_RATIO, FREQUENCY_MIN_HZ } from '../consts/audioSpectrogram.consts';
+import { clampScroll } from './clampScroll';
 import type { FrequencyView } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 
 export const isSameYAxisView = (firstView: FrequencyView, secondView: FrequencyView) =>
@@ -30,4 +31,13 @@ export const followSyncedYAxisView = (
 ) => {
   const targetYAxisView = fitSyncedYAxisViewToPlot(syncedYAxisView, maxFrequencyHz);
   if (!isSameYAxisView(targetYAxisView, frequencyView)) applyYAxisView(targetYAxisView);
+};
+
+// The step shrinks with the zoom level: big jumps when zoomed out, a few Hz when fully zoomed in
+export const getScrolledYAxisView = (frequencyView: FrequencyView, scrollDirection: number, maxFrequencyHz: number): FrequencyView => {
+  const visibleSpanHz = frequencyView.maxHz - frequencyView.minHz;
+  const scrollStepHz = visibleSpanHz * (visibleSpanHz / maxFrequencyHz) * FREQUENCY_AXIS_SCROLL_RATIO;
+  const minHz = clampScroll(frequencyView.minHz + scrollDirection * scrollStepHz, Math.max(FREQUENCY_MIN_HZ, maxFrequencyHz - visibleSpanHz));
+
+  return { minHz, maxHz: minHz + visibleSpanHz };
 };
