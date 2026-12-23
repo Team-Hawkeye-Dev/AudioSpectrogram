@@ -5,7 +5,7 @@ import type { Region } from 'wavesurfer.js/dist/plugins/regions.js';
 import { DETECTION_BOUNDS_TOLERANCE_SECONDS, PICKING_LABEL_FIELD_SEPARATOR, PICKING_LABEL_LINE_SEPARATOR } from '../consts/audioSpectrogram.consts';
 import type { SoundLabel, UseLabelRegionsProps } from '../types/audioSpectrogram.types';
 import type { AudioSpectrogramDetectionControls } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
-import { setWaveSurferTimeUpdateCallback, scrollRegionIntoView, revealRegionUpTo } from '../utils/spectrogramActions';
+import { setWaveSurferTimeUpdateCallback, scrollRegionIntoView, revealRegionShadeUpTo } from '../utils/spectrogramActions';
 
 export const useLabelRegions = ({
   spectrogramContainerRef,
@@ -18,12 +18,12 @@ export const useLabelRegions = ({
   const theme = useTheme();
   const { enqueueSnackbar } = useSnackbar();
   const labelsRef = useRef<Region[]>([]);
-  const playingDetectionRef = useRef<Region | null>(null);
+  const playingDetectionShadeRef = useRef<Region | null>(null);
   const [currentDetectionIndex, setCurrentDetectionIndex] = useState<number>(-1);
 
-  const clearPlayingDetection = useCallback(() => {
-    playingDetectionRef.current?.remove();
-    playingDetectionRef.current = null;
+  const clearPlayingDetectionShade = useCallback(() => {
+    playingDetectionShadeRef.current?.remove();
+    playingDetectionShadeRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -50,41 +50,41 @@ export const useLabelRegions = ({
       );
     // Runs on every playback or seek step, so the shade stays aligned with the progress line
     const unsubscribeFromTimeUpdate = setWaveSurferTimeUpdateCallback(waveSurfer, (currentTime) => {
-      const shade = playingDetectionRef.current;
+      const shade = playingDetectionShadeRef.current;
       if (!shade) return;
 
       const hasSeekedAway =
         currentTime < shade.start - DETECTION_BOUNDS_TOLERANCE_SECONDS ||
         currentTime > shade.end + DETECTION_BOUNDS_TOLERANCE_SECONDS;
       if (hasSeekedAway) {
-        clearPlayingDetection();
+        clearPlayingDetectionShade();
         return;
       }
       if (currentTime >= shade.end) {
         const detectionEnd = shade.end;
-        clearPlayingDetection();
+        clearPlayingDetectionShade();
         waveSurfer.pause();
         waveSurfer.setTime(detectionEnd);
         return;
       }
-      revealRegionUpTo(shade, currentTime);
+      revealRegionShadeUpTo(shade, currentTime);
     });
 
     return () => {
       unsubscribeFromTimeUpdate();
-      clearPlayingDetection();
+      clearPlayingDetectionShade();
       regionsPlugin.clearRegions();
       labelsRef.current = [];
       setCurrentDetectionIndex(-1);
     };
-  }, [isReadyAudio, pickingLabelData, leadInSeconds, theme, clearPlayingDetection, waveSurferInstanceRef, regionsPluginRef]);
+  }, [isReadyAudio, pickingLabelData, leadInSeconds, theme, clearPlayingDetectionShade, waveSurferInstanceRef, regionsPluginRef]);
 
   const playLabel = (label: Region) => {
     const waveSurfer = waveSurferInstanceRef.current;
     const regionsPlugin = regionsPluginRef.current;
     if (!waveSurfer || !regionsPlugin) return;
 
-    clearPlayingDetection();
+    clearPlayingDetectionShade();
     scrollRegionIntoView(waveSurfer, label, spectrogramContainerRef.current?.clientWidth ?? 0);
     waveSurfer.setTime(label.start);
 
@@ -95,8 +95,8 @@ export const useLabelRegions = ({
       drag: false,
       resize: false,
     });
-    revealRegionUpTo(shade, label.start);
-    playingDetectionRef.current = shade;
+    revealRegionShadeUpTo(shade, label.start);
+    playingDetectionShadeRef.current = shade;
 
     void waveSurfer.play();
   };

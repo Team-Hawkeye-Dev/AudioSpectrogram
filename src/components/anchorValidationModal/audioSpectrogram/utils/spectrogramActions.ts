@@ -95,7 +95,7 @@ export const onSpectrogramPlayback = (
     if (leadInSeconds > 0) waveSurfer.setTime(leadInSeconds)
   })
   waveSurfer.on('ready', updatePlaybackPosition)
-  waveSurfer.on('timeupdate', updatePlaybackPosition)
+  setWaveSurferTimeUpdateCallback(waveSurfer, updatePlaybackPosition)
   setWaveSurferScrollCallback(waveSurfer, updatePlaybackPosition)
   setWaveSurferZoomCallback(waveSurfer, updatePlaybackPosition)
 }
@@ -108,8 +108,11 @@ export const scrollRegionIntoView = (waveSurfer: WaveSurfer, region: Region, con
   if (!isRegionVisible) waveSurfer.setScrollTime(region.start)
 }
 
-export const revealRegionUpTo = (region: Region, currentTime: number) => {
+export const revealRegionShadeUpTo = (region: Region, currentTime: number) => {
   if (!region.element) return
-  const playedRatio = Math.min(1, Math.max(0, (currentTime - region.start) / (region.end - region.start)))
-  region.element.style.clipPath = `inset(0 ${(1 - playedRatio) * 100}% 0 0)`
+  const elapsedTime = currentTime - region.start;
+  const totalTime = region.end - region.start;
+  const playedRatio = elapsedTime / totalTime;
+  const clampedPlayedRatio = Math.min(1, Math.max(0, playedRatio))
+  region.element.style.clipPath = `inset(0 ${(1 - clampedPlayedRatio) * 100}% 0 0)`
 }
