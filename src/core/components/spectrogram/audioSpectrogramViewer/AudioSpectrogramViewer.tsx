@@ -17,6 +17,7 @@ export const AudioSpectrogramViewer = ({
   zoom,
   measure,
   playback,
+  hover,
   detections,
   sync,
   timeline,
@@ -26,8 +27,8 @@ export const AudioSpectrogramViewer = ({
     <SpectrogramRowContainer>
       <SpectrogramHeader title={title} />
       <SpectrogramPlotRow>
-        <FrequencyLabels maxHz={maxHz} stepHz={stepHz} />
-        <WavePlotView spectrogramContainerRef={spectrogramContainerRef} zoom={zoom} measure={measure} playback={playback} timeline={timeline} isReadyAudio={isReadyAudio} />
+        <FrequencyLabels maxHz={maxHz} stepHz={stepHz} frequencyView={zoom.frequencyView} />
+        <WavePlotView spectrogramContainerRef={spectrogramContainerRef} zoom={zoom} measure={measure} playback={playback} timeline={timeline} hover={hover} isReadyAudio={isReadyAudio} />
       </SpectrogramPlotRow>
       <SpectrogramControlsRow zoom={zoom} playback={playback} detections={detections} sync={sync} isReadyAudio={isReadyAudio} />
     </SpectrogramRowContainer>

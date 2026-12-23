@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
-import { TIME_AXIS_HEIGHT_PX } from '../consts/audioSpectrogram.consts';
+import { getSpectrogramHeightPx } from '../utils/spectrogramHeight';
 import { setWaveSurferScrollCallback, setWaveSurferZoomCallback } from '../utils/spectrogramActions';
 import type { SpectrogramInteractionContext } from '../types/audioSpectrogram.types';
 import type { AudioSpectrogramMeasureControls, MeasureArea, MeasureBox } from '../../../../core/components/spectrogram/audioSpectrogramViewer/types';
 import { useMassiviAppStore } from '../../../../store/useStore';
 import { useSnackbar } from 'notistack';
-import { getMeasureBox, getMeasurePointFromPx, isMeasureAreaTooSmall, isSameMeasurePoint, normalizeMeasureArea, type MeasureAreaScale, type MeasurePoint } from '../../../../core/components/spectrogram/audioSpectrogramViewer/components/measureSelection/MeasureSelection';
+import { getMeasureBox, getMeasurePointFromPx, getPointerPx, isMeasureAreaTooSmall, isSameMeasurePoint, normalizeMeasureArea, type MeasureAreaScale, type MeasurePoint } from '../../../../core/components/spectrogram/audioSpectrogramViewer/components/measureSelection/MeasureSelection';
 
 interface UseMeasureSelectionProps extends SpectrogramInteractionContext {
   maxFrequencyHz: number;
@@ -35,7 +35,7 @@ export const useMeasureSelection = ({
 
   const getScale = useCallback((plot: HTMLDivElement): MeasureAreaScale => ({
     pxPerSecond: waveSurferInstanceRef.current?.options.minPxPerSec ?? 0,
-    pxPerHz: (plot.clientHeight - TIME_AXIS_HEIGHT_PX) / maxFrequencyHz,
+    pxPerHz: getSpectrogramHeightPx(plot) / maxFrequencyHz,
   }),
 [maxFrequencyHz, waveSurferInstanceRef])
 
@@ -69,10 +69,10 @@ export const useMeasureSelection = ({
     if (!waveSurfer) return null;
 
     const plot = event.currentTarget;
-    const plotRect = plot.getBoundingClientRect();
-    const spectrogramHeightPx = plot.clientHeight - TIME_AXIS_HEIGHT_PX;
-    const pointerXPx = Math.min(Math.max(event.clientX - plotRect.left, 0), plot.clientWidth);
-    const pointerYPx = Math.min(Math.max(event.clientY - plotRect.top, 0), spectrogramHeightPx);
+    const spectrogramHeightPx = getSpectrogramHeightPx(plot);
+    const { xPx, yPx } = getPointerPx(event);
+    const pointerXPx = Math.min(Math.max(xPx, 0), plot.clientWidth);
+    const pointerYPx = Math.min(Math.max(yPx, 0), spectrogramHeightPx);
   
     return getMeasurePointFromPx(
       waveSurfer.getScroll() + pointerXPx,

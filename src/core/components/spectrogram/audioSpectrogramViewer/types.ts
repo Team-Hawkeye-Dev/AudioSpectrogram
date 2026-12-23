@@ -1,12 +1,20 @@
 import type { PointerEvent, RefObject } from "react";
 
 export interface DragSelection {
-    startPx: number;
-    currentPx: number;
+    startXPx: number;
+    currentXPx: number;
+    startYPx: number;
+    currentYPx: number;
+}
+
+export interface FrequencyView {
+    minHz: number;
+    maxHz: number;
 }
 
 export interface AudioSpectrogramZoomControls {
     selection: DragSelection | null;
+    frequencyView: FrequencyView;
     onDragStart: (event: PointerEvent<HTMLDivElement>) => void;
     onDragMove: (event: PointerEvent<HTMLDivElement>) => void;
     onDragEnd: (event: PointerEvent<HTMLDivElement>) => void;
@@ -67,6 +75,21 @@ export interface AudioSpectrogramSyncControls {
     toggleSync: () => void;
 }
 
+export interface HoverPoint {
+    xPx: number;
+    yPx: number;
+    timeSeconds: number;
+    frequencyHz: number;
+    tooltipShiftX: string;
+    tooltipShiftY: string;
+}
+
+export interface AudioSpectrogramHoverControls {
+    hoverPoint: HoverPoint | null;
+    onHoverMove: (event: PointerEvent<HTMLDivElement>) => void;
+    onHoverLeave: () => void;
+}
+
 export interface AudioSpectrogramViewerProps {
     title: string;
     maxHz: number;
@@ -75,6 +98,7 @@ export interface AudioSpectrogramViewerProps {
     zoom: AudioSpectrogramZoomControls;
     measure: AudioSpectrogramMeasureControls;
     playback: AudioSpectrogramPlaybackControls;
+    hover: AudioSpectrogramHoverControls;
     detections: AudioSpectrogramDetectionControls;
     sync: AudioSpectrogramSyncControls;
     timeline: AudioSpectrogramTimelineControls;

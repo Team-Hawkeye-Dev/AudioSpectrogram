@@ -4,7 +4,8 @@ import { useZoomSelection } from "../../hooks/useZoomSelection"
 import { useMeasureSelection } from "../../hooks/useMeasureSelection"
 import { DEFAULT_TIME_SHIFT, SPECTROGRAM_TITLE } from "../../consts/audioSpectrogram.consts"
 import { useSpectrogramSync } from "../../hooks/useSpectrogramSync"
-import type { AudioSpectrogramSource } from "../../types/audioSpectrogram.types"
+import { useSpectrogramHover } from "../../hooks/useSpectrogramHover"
+import type { AudioSpectrogramSourcePlotProps } from "../../types/audioSpectrogram.types"
 import { AudioSpectrogramViewer } from "../../../../../core/components/spectrogram/audioSpectrogramViewer/AudioSpectrogramViewer"
 import { MS_PER_SECOND } from "../../../../../core/components/spectrogram/audioSpectrogramViewer/consts"
 import { shiftRecordingStartTimeMs } from "../../utils/timeShift"
@@ -16,16 +17,18 @@ export const AudioSpectrogramSourcePlot = ({
     stepHz,
     earliestStartTimeMs,
     timeShiftSeconds,
-}: AudioSpectrogramSource) => {
+    maxSyncedFrequencyHz,
+}: AudioSpectrogramSourcePlotProps) => {
     const { audioUrl, pickingLabelData, recordingStartTimeMs } = useAudioSpectrogramUrl(audioGuid, spectrogramType)
     const correctedRecordingStartMs = shiftRecordingStartTimeMs(recordingStartTimeMs, timeShiftSeconds)
     const leadInSeconds = correctedRecordingStartMs !== undefined && earliestStartTimeMs !== undefined
         ? (correctedRecordingStartMs - earliestStartTimeMs) / MS_PER_SECOND
         : undefined
     const viewer = useAudioSpectrogramViewer(audioUrl, maxHz, spectrogramType, pickingLabelData, earliestStartTimeMs, leadInSeconds ?? DEFAULT_TIME_SHIFT)
-    const zoom = useZoomSelection(viewer)
+    const zoom = useZoomSelection({ ...viewer, maxSyncedFrequencyHz })
     const measure = useMeasureSelection({ ...viewer, maxFrequencyHz: maxHz })
-    const sync = useSpectrogramSync({ ...viewer, resetZoom: zoom.resetZoom })
+    const sync = useSpectrogramSync({ ...viewer, ...zoom })
+    const hover = useSpectrogramHover({ ...viewer, maxFrequencyHz: maxHz })
     const { spectrogramContainerRef, isPlaying, detections, timeline, isReadyAudio, togglePlay, playbackPosition } = viewer
 
     return (
@@ -39,6 +42,7 @@ export const AudioSpectrogramSourcePlot = ({
             zoom={zoom}
             measure={measure}
             playback={{ isPlaying, togglePlay, playbackPosition }}
+            hover={hover}
             detections={detections}
             sync={sync}
             timeline={timeline}

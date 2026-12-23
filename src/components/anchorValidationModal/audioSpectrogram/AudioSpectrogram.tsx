@@ -52,6 +52,7 @@ export const AudioSpectrogramModal = () => {
       timeShiftSeconds: DEFAULT_TIME_SHIFT,
     }
   ]
+  const maxSyncedFrequencyHz = Math.min(...audioSpectrogramSources.map(({ maxHz }) => maxHz))
 
   return (
     <AnchorValidationModalContainer>
@@ -70,6 +71,7 @@ export const AudioSpectrogramModal = () => {
             <AudioSpectrogramSourcePlot
               key={source.spectrogramType}
               {...source}
+              maxSyncedFrequencyHz={maxSyncedFrequencyHz}
             />
           ))}
         </SpectrogramPlotGroup>
