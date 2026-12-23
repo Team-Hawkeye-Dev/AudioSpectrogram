@@ -10,6 +10,7 @@ export const CONTAINER_CENTER_RATIO = 0.5;
 export const MIN_ZOOM_SELECTION_PX = 50;
 export const CLICK_MAX_DRAG_PX = 2;
 export const SYNC_TOLERANCE_PX = 1;
+export const DETECTION_BOUNDS_TOLERANCE_SECONDS = 0.1;
 
 export const MIN_MEASURE_WIDTH_PX = 5;
 export const MIN_MEASURE_HEIGHT_PX = 5;

@@ -65,6 +65,9 @@ export const renderEveryTimeLabel = (timeLinePlugin: TimelinePlugin) => {
 export const setWaveSurferPlayCallback = (waveSurfer: WaveSurfer, onPlay: () => void): (() => void) =>
   waveSurfer.on('play', onPlay)
 
+export const setWaveSurferTimeUpdateCallback = (waveSurfer: WaveSurfer, onTimeUpdate: (currentTime: number) => void): (() => void) =>
+  waveSurfer.on('timeupdate', onTimeUpdate)
+
 export const setWaveSurferScrollCallback = (waveSurfer: WaveSurfer, onScroll: () => void): (() => void) =>
   waveSurfer.on('scroll', onScroll)
 
@@ -92,7 +95,7 @@ export const onSpectrogramPlayback = (
     if (leadInSeconds > 0) waveSurfer.setTime(leadInSeconds)
   })
   waveSurfer.on('ready', updatePlaybackPosition)
-  waveSurfer.on('timeupdate', updatePlaybackPosition)
+  setWaveSurferTimeUpdateCallback(waveSurfer, updatePlaybackPosition)
   setWaveSurferScrollCallback(waveSurfer, updatePlaybackPosition)
   setWaveSurferZoomCallback(waveSurfer, updatePlaybackPosition)
 }
@@ -103,4 +106,13 @@ export const scrollRegionIntoView = (waveSurfer: WaveSurfer, region: Region, con
   const visibleEndTime = visibleStartTime + containerWidthPx / minPxPerSec
   const isRegionVisible = region.start >= visibleStartTime && region.end <= visibleEndTime
   if (!isRegionVisible) waveSurfer.setScrollTime(region.start)
+}
+
+export const revealRegionShadeUpTo = (region: Region, currentTime: number) => {
+  if (!region.element) return
+  const elapsedTime = currentTime - region.start;
+  const totalTime = region.end - region.start;
+  const playedRatio = elapsedTime / totalTime;
+  const clampedPlayedRatio = Math.min(1, Math.max(0, playedRatio))
+  region.element.style.clipPath = `inset(0 ${(1 - clampedPlayedRatio) * 100}% 0 0)`
 }

@@ -59,7 +59,6 @@ export interface UseLabelRegionsProps {
   spectrogramContainerRef: RefObject<HTMLDivElement | null>;
   waveSurferInstanceRef: RefObject<WaveSurfer | null>;
   regionsPluginRef: RefObject<RegionsPlugin | null>;
-  audioUrl: string | undefined;
   pickingLabelData: string | undefined;
   leadInSeconds: number;
   isReadyAudio: boolean;
