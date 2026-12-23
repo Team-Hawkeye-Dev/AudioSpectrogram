@@ -19,11 +19,13 @@ export const useLabelRegions = ({
   const { enqueueSnackbar } = useSnackbar();
   const labelsRef = useRef<Region[]>([]);
   const playingDetectionShadeRef = useRef<Region | null>(null);
+  const isAwaitingSeekRef = useRef(false);
   const [currentDetectionIndex, setCurrentDetectionIndex] = useState<number>(-1);
 
   const clearPlayingDetectionShade = useCallback(() => {
     playingDetectionShadeRef.current?.remove();
     playingDetectionShadeRef.current = null;
+    isAwaitingSeekRef.current = false;
   }, []);
 
   useEffect(() => {
@@ -52,6 +54,12 @@ export const useLabelRegions = ({
     const unsubscribeFromTimeUpdate = setWaveSurferTimeUpdateCallback(waveSurfer, (currentTime) => {
       const shade = playingDetectionShadeRef.current;
       if (!shade) return;
+
+      if (isAwaitingSeekRef.current) {
+        const isInsideDetection = currentTime >= shade.start && currentTime <= shade.end;
+        if (!isInsideDetection) return;
+        isAwaitingSeekRef.current = false;
+      }
 
       const hasSeekedAway =
         currentTime < shade.start - DETECTION_BOUNDS_TOLERANCE_SECONDS ||
@@ -86,6 +94,7 @@ export const useLabelRegions = ({
 
     clearPlayingDetectionShade();
     scrollRegionIntoView(waveSurfer, label, spectrogramContainerRef.current?.clientWidth ?? 0);
+    isAwaitingSeekRef.current = true;
     waveSurfer.setTime(label.start);
 
     const shade = regionsPlugin.addRegion({
