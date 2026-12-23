@@ -19,7 +19,6 @@ export const useLabelRegions = ({
   const { enqueueSnackbar } = useSnackbar();
   const labelsRef = useRef<Region[]>([]);
   const playingDetectionShadeRef = useRef<Region | null>(null);
-  // Set by playLabel until the player reports a time inside the detection, so stale time updates are ignored
   const isAwaitingSeekRef = useRef(false);
   const [currentDetectionIndex, setCurrentDetectionIndex] = useState<number>(-1);
 
