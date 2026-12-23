@@ -61,7 +61,9 @@ export const useLabelRegions = ({
         isAwaitingSeekRef.current = false;
       }
 
-      const hasSeekedAway = Math.max(shade.start - currentTime, currentTime - shade.end) > DETECTION_BOUNDS_TOLERANCE_SECONDS;
+      const hasSeekedAway =
+        currentTime < shade.start - DETECTION_BOUNDS_TOLERANCE_SECONDS ||
+        currentTime > shade.end + DETECTION_BOUNDS_TOLERANCE_SECONDS;
       if (hasSeekedAway) {
         clearPlayingDetectionShade();
         return;
